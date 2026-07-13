@@ -279,13 +279,11 @@ export class Paginator<
 		this.fetchingOlder.value = true;
 
 		const olderParams = typeof this.params === 'function' ? (this.params as () => E['req'])() : this.params;
-		// allowPartial: 夜間限定TLなど時間ギャップがある場合に、limit件を埋めるため古い期間まで遡るのを防ぐ
 		const data = {
 			...(olderParams as Record<string, unknown>),
 			...((this.computedParams ? this.computedParams.value : {}) as Record<string, unknown>),
 			...(this.searchQuery.value != null && this.searchQuery.value.trim() !== '' ? { [this.searchParamName]: this.searchQuery.value } : {}),
 			limit: SECOND_FETCH_LIMIT,
-			allowPartial: true,
 			...(this.offsetMode ? {
 				offset: this.items.value.length,
 			} : {
