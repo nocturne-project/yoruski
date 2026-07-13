@@ -108,6 +108,10 @@ export class Paginator<
 	private aheadQueue: T[] = [];
 	private useShallowRef: SRef;
 
+	// init()の世代カウンタ。reload()等でinit()が多重に走った場合、
+	// 古い世代のレスポンスを破棄して同じページが重複して表示されるのを防ぐ
+	private initSeq = 0;
+
 	// 配列内の要素をどのような順序で並べるか
 	// newest: 新しいものが先頭 (default)
 	// oldest: 古いものが先頭
@@ -191,6 +195,9 @@ export class Paginator<
 	}
 
 	public async init(): Promise<void> {
+		// 世代を進める。以降、この世代より古いinit()/fetchOlder()のレスポンスは破棄される
+		const seq = ++this.initSeq;
+
 		this.items.value = [];
 		this.aheadQueue = [];
 		this.queuedAheadItemsCount.value = 0;
@@ -218,12 +225,16 @@ export class Paginator<
 		} as E['req'];
 
 		const apiRes = (await misskeyApi(this.endpoint, data as any).catch(_ => {
-			this.error.value = true;
-			this.fetching.value = false;
+			// 新しいinit()が走っている場合は状態を触らない（新しい世代側に任せる）
+			if (seq === this.initSeq) {
+				this.error.value = true;
+				this.fetching.value = false;
+			}
 			return null;
 		})) as T[] | null;
 
-		if (apiRes == null) {
+		// 古い世代のレスポンスは破棄（init()多重実行時に同じページが重複追加されるのを防ぐ）
+		if (apiRes == null || seq !== this.initSeq) {
 			return;
 		}
 
@@ -263,14 +274,18 @@ export class Paginator<
 
 	public async fetchOlder(): Promise<void> {
 		if (!this.canFetchOlder.value || this.fetching.value || this.fetchingOlder.value || this.items.value.length === 0) return;
+		// リクエスト時点の世代を記録。途中でinit()が走ったらレスポンスを破棄する
+		const seq = this.initSeq;
 		this.fetchingOlder.value = true;
 
 		const olderParams = typeof this.params === 'function' ? (this.params as () => E['req'])() : this.params;
+		// allowPartial: 夜間限定TLなど時間ギャップがある場合に、limit件を埋めるため古い期間まで遡るのを防ぐ
 		const data = {
 			...(olderParams as Record<string, unknown>),
 			...((this.computedParams ? this.computedParams.value : {}) as Record<string, unknown>),
 			...(this.searchQuery.value != null && this.searchQuery.value.trim() !== '' ? { [this.searchParamName]: this.searchQuery.value } : {}),
 			limit: SECOND_FETCH_LIMIT,
+			allowPartial: true,
 			...(this.offsetMode ? {
 				offset: this.items.value.length,
 			} : {
@@ -284,7 +299,8 @@ export class Paginator<
 
 		this.fetchingOlder.value = false;
 
-		if (apiRes == null) {
+		// リクエスト中にinit()が走った場合は古いTLに対する結果なので破棄
+		if (apiRes == null || seq !== this.initSeq) {
 			return;
 		}
 
@@ -384,7 +400,11 @@ export class Paginator<
 
 	public pushItems(oldItems: T[]): void {
 		if (oldItems.length === 0) return; // これやらないと余計なre-renderが走る
-		this.items.value.push(...oldItems);
+		// init()の多重実行やリロード競合で既存アイテムと同じIDが渡された場合に
+		// 同じページが重複して表示されるのを防ぐため、既存IDと重複するものは追加しない
+		const newItems = oldItems.filter(x => !this.items.value.some(y => y.id === x.id));
+		if (newItems.length === 0) return;
+		this.items.value.push(...newItems);
 		if (this.useShallowRef) triggerRef(this.items);
 	}
 

@@ -257,7 +257,13 @@ onActivated(() => {
 });
 
 // 夜間状態が切り替わったらローカル・ソーシャルTLを自動リロード
-watch(() => nightStatus.isNight.value, () => {
+// NOTE: 初回のステータス取得（loadedがfalse→trueになるのと同時にisNightが確定する）では
+// リロードしない。初回にリロードするとMkStreamingNotesTimeline側のonMounted init()と
+// 二重にinit()が走り、タイムラインに同じページが重複して表示されるバグの原因になる。
+// 実際の日没・日の出の切り替わり（loadedが既にtrueの状態でisNightが変化）のみリロードする
+watch(() => [nightStatus.loaded.value, nightStatus.isNight.value] as const, ([, isNightNow], [wasLoaded, isNightPrev]) => {
+	if (!wasLoaded) return; // 初回ロードによる変化は無視
+	if (isNightNow === isNightPrev) return;
 	if (src.value === 'local' || src.value === 'social') {
 		tlComponent.value?.reloadTimeline();
 	}
