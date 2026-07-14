@@ -45,6 +45,7 @@ export interface IPaginator<T = unknown, _T = T & MisskeyEntity> {
 	fetchingNewer: Ref<boolean>;
 	canFetchOlder: Ref<boolean>;
 	canFetchNewer: Ref<boolean>;
+	fetchOlderError: Ref<boolean>;
 	canSearch: boolean;
 	error: Ref<boolean>;
 	computedParams: ComputedRef<Misskey.Endpoints[PaginatorCompatibleEndpointPaths]['req'] | null | undefined> | null;
@@ -86,6 +87,11 @@ export class Paginator<
 	public fetchingNewer = ref(false);
 	public canFetchOlder = ref(false);
 	public canFetchNewer = ref(false);
+	// fetchOlder()が通信エラー等で失敗したかどうか。v-appear(IntersectionObserver)は
+	// 表示状態が変化した時にしか発火しないため、失敗を無視して黙ってcanFetchOlderをtrueの
+	// ままにしておくと、要素が画面内に留まり続ける限り再試行が一切発生しなくなる
+	// （スクロールしても読み込まれないように見える）。この状態を明示してUI側で再試行できるようにする
+	public fetchOlderError = ref(false);
 	public canSearch = false;
 	public error = ref(false);
 	private endpoint: Endpoint;
@@ -202,6 +208,7 @@ export class Paginator<
 		this.aheadQueue = [];
 		this.queuedAheadItemsCount.value = 0;
 		this.fetching.value = true;
+		this.fetchOlderError.value = false;
 
 		// NOTE: E['req']はmisskey-jsのビルド状態によってunknownになりうるためas Record<string, unknown>でスプレッドエラーを回避
 		const params = typeof this.params === 'function' ? (this.params as () => E['req'])() : this.params;
@@ -277,6 +284,7 @@ export class Paginator<
 		// リクエスト時点の世代を記録。途中でinit()が走ったらレスポンスを破棄する
 		const seq = this.initSeq;
 		this.fetchingOlder.value = true;
+		this.fetchOlderError.value = false;
 
 		const olderParams = typeof this.params === 'function' ? (this.params as () => E['req'])() : this.params;
 		const data = {
@@ -298,7 +306,15 @@ export class Paginator<
 		this.fetchingOlder.value = false;
 
 		// リクエスト中にinit()が走った場合は古いTLに対する結果なので破棄
-		if (apiRes == null || seq !== this.initSeq) {
+		if (seq !== this.initSeq) {
+			return;
+		}
+
+		if (apiRes == null) {
+			// 通信失敗時、v-appear(IntersectionObserver)は表示状態が変化しない限り
+			// 再発火しないため、無言のままだと「一番下までスクロールしても読み込まれない」
+			// ように見えてしまう。エラー状態を明示してUI側で再試行できるようにする
+			this.fetchOlderError.value = true;
 			return;
 		}
 

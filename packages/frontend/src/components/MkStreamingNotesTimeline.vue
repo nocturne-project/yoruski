@@ -48,8 +48,11 @@ SPDX-License-Identifier: AGPL-3.0-only
 				<MkNote v-else :class="$style.note" :note="note" :withHardMute="true" :data-scroll-anchor="note.id" :data-note-wrapper="note.id"/>
 			</template>
 		</component>
-		<button v-show="paginator.canFetchOlder.value" key="_more_" v-appear="prefer.s.enableInfiniteScroll ? paginator.fetchOlder : null" :disabled="paginator.fetchingOlder.value" class="_button" :class="$style.more" @click="paginator.fetchOlder">
-			<div v-if="!paginator.fetchingOlder.value">{{ i18n.ts.loadMore }}</div>
+		<button v-show="paginator.canFetchOlder.value" key="_more_" v-appear="prefer.s.enableInfiniteScroll && !paginator.fetchOlderError.value ? paginator.fetchOlder : null" :disabled="paginator.fetchingOlder.value" class="_button" :class="[$style.more, { [$style.moreError]: paginator.fetchOlderError.value }]" @click="paginator.fetchOlder">
+			<template v-if="!paginator.fetchingOlder.value">
+				<div v-if="paginator.fetchOlderError.value">{{ i18n.ts.somethingHappened }} - {{ i18n.ts.retry }}</div>
+				<div v-else>{{ i18n.ts.loadMore }}</div>
+			</template>
 			<MkLoading v-else :inline="true"/>
 		</button>
 	</div>
@@ -553,6 +556,10 @@ defineExpose({
 	box-sizing: border-box;
 	padding: 16px;
 	background: var(--MI_THEME-panel);
+}
+
+.moreError {
+	color: var(--MI_THEME-error);
 }
 
 </style>
