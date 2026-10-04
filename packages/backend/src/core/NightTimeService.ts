@@ -33,18 +33,22 @@ export class NightTimeService {
 	}
 
 	// 日没・日の出時刻を計算し、日次キャッシュを更新
+	// 日付キーだけでなく、キャッシュされたnext時刻が過去になった場合も再計算する
+	// (サーバータイムゾーンと観測地タイムゾーンがズレると、日付境界前にnext時刻が過去化してカウントダウンが0:00で止まるため)
 	@bindThis
 	private updateCache(now: Date): void {
 		const dateKey = `${now.getFullYear()}-${now.getMonth()}-${now.getDate()}`;
-		if (this.cachedDate === dateKey) return;
+		const nextTimesStale = (
+			this.cachedNextSunset != null && this.cachedNextSunset.getTime() <= now.getTime()
+		) || (
+			this.cachedNextSunrise != null && this.cachedNextSunrise.getTime() <= now.getTime()
+		);
+		if (this.cachedDate === dateKey && !nextTimesStale) return;
 
 		const today = SunCalc.getTimes(now, this.latitude, this.longitude);
 		const tomorrow = new Date(now);
 		tomorrow.setDate(tomorrow.getDate() + 1);
 		const tomorrowTimes = SunCalc.getTimes(tomorrow, this.latitude, this.longitude);
-		const yesterday = new Date(now);
-		yesterday.setDate(yesterday.getDate() - 1);
-		const yesterdayTimes = SunCalc.getTimes(yesterday, this.latitude, this.longitude);
 
 		this.cachedSunset = today.sunset;
 		this.cachedSunrise = today.sunrise;
