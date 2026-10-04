@@ -308,6 +308,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 			<template #default="{ disabled }">
 				<MkInput v-model="avatarDecorationLimit" type="number" :disabled="disabled" :min="0" :max="16" @update:modelValue="updateAvatarDecorationLimit">
 				</MkInput>
+			</template>
 		</XFolder>
 
 		<XFolder v-if="matchQuery([i18n.ts._role._options.canImportBlocking, 'canImportBlocking'])" v-model:policyMeta="policyMetaModel.canImportBlocking" :isBaseRole="isBaseRole" :readonly="readonly">
