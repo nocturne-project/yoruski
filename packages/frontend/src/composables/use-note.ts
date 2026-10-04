@@ -60,7 +60,6 @@ export interface UseNoteOptions {
 	tl_withSensitive?: Ref<boolean>;
 	inChannel?: ExtractInjectedType<typeof DIType['inChannel']>;
 	currentClip?: Ref<Misskey.entities.Clip | null> | null;
-	currentAntenna?: Ref<Misskey.entities.Antenna | null> | null;
 }
 
 export function checkNoteWordMute(
@@ -103,7 +102,6 @@ export function useNote(
 	const tl_withSensitive = options.tl_withSensitive ?? ref(true);
 	const inChannel = options.inChannel ?? null;
 	const currentClip = options.currentClip ?? null;
-	const currentAntenna = options.currentAntenna ?? null;
 
 	// プラグインの割り込み処理
 	let rawNote = deepClone(props.note);
@@ -349,7 +347,6 @@ export function useNote(
 				translating,
 				translation,
 				currentClip: currentClip?.value,
-				currentAntenna: currentAntenna?.value ?? undefined,
 			});
 			os.contextMenu(menu, ev).then(focus).finally(cleanup);
 		}
@@ -362,7 +359,6 @@ export function useNote(
 			translating,
 			translation,
 			currentClip: currentClip?.value,
-			currentAntenna: currentAntenna?.value ?? undefined,
 		});
 		os.popupMenu(menu, els.menuButton.value).then(focus).finally(cleanup);
 	}

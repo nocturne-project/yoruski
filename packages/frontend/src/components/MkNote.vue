@@ -242,7 +242,6 @@ const inTimeline = inject<boolean>('inTimeline', false);
 const tl_withSensitive = inject<Ref<boolean>>('tl_withSensitive', ref(true));
 const inChannel = inject(DI.inChannel, null);
 const currentClip = inject<Ref<Misskey.entities.Clip> | null>('currentClip', null);
-const currentAntenna = inject<Ref<Misskey.entities.Antenna | null> | null>('currentAntenna', null);
 
 // Template Refsの定義
 const rootEl = useTemplateRef('rootEl');
@@ -295,7 +294,6 @@ const {
 	tl_withSensitive,
 	inChannel,
 	currentClip,
-	currentAntenna,
 });
 
 // provide
