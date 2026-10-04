@@ -85,7 +85,6 @@ vite.config.local-dev.ts.timestamp-*
 
 # VSCode addon
 .favorites.json
-AGENTS.md
 assets/roles/role_ban_icon_credit.png
 assets/roles/role_ban_icon_mudantensai.png
 assets/roles/role_ban_icon_sample_neki.png
@@ -105,26 +104,9 @@ assets/roles/role_suisougakubu.png
 assets/roles/role_utamita_haisinsya.png
 assets/roles/role_yakousei.png
 
-# factory
-.factory
-/specs
-
-# openspec
-/openspec
-/.specify
-scripts/deploy.sh
-*.bak
-
-# Claude workspace
-/claude
-.claude
+# よるすきー: ローカル作業ファイル（Claude 系・自作ファイルは .git/info/exclude で除外する）
 /bin
 compose.yml
-CLAUDE.md
 
 # Affinity
 *.af~lock~
-
-# よるすきー: 本家同梱の AI エージェント向けファイルは追跡しない
-.agents
-.github/copilot-instructions.md
