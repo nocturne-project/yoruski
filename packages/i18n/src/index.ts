@@ -76,14 +76,14 @@ function build(): Record<Language, Locale> {
 			case 'ja-JP':
 				a[key] = v as Locale;
 				break;
-			case 'ja-KS':
 			case 'en-US':
 				a[key] = merge<Locale>(locales['ja-JP'] as Locale, v);
 				break;
 			default: {
 				const primaryLang = lang as PrimaryLang;
 				const primaryKey = (lang in primaries ? `${lang}-${primaries[primaryLang]}` : undefined) as Language | undefined;
-				a[key] = merge<Locale>(
+				// よるすきー: ja-JP/en-US のみのため default には到達しないが、本家との差分を小さく保つため残す
+				(a as Record<string, Locale>)[key] = merge<Locale>(
 					locales['ja-JP'] as Locale,
 					locales['en-US'],
 					primaryKey ? locales[primaryKey] : {},

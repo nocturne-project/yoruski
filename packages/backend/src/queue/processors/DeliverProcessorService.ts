@@ -177,7 +177,7 @@ export class DeliverProcessorService {
 				// DNS error, socket error, timeout ...
 				// 失敗サマリーログ
 				const totalMs = Date.now() - jobStartTime;
-				this.logger.info(`[deliver-summary] #${this.deliverJobCount} host=${host} elapsed=${totalMs}ms FAILED err=${res?.message ?? res}`);
+				this.logger.info(`[deliver-summary] #${this.deliverJobCount} host=${host} elapsed=${totalMs}ms FAILED err=${res instanceof Error ? res.message : String(res)}`);
 				throw res;
 			}
 		}

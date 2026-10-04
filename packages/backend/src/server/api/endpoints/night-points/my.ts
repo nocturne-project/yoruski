@@ -10,6 +10,7 @@ import { NightPointService } from '@/core/NightPointService.js';
 // 自分の夜間ポイント・順位取得API
 export const meta = {
 	requireCredential: true,
+	kind: 'read:account',
 
 	tags: ['night-points'],
 

@@ -35,6 +35,11 @@ import { QueueStatsChannel } from '@/server/api/stream/channels/queue-stats.js';
 import { AdminChannel } from '@/server/api/stream/channels/admin.js';
 import { ChatUserChannel } from '@/server/api/stream/channels/chat-user.js';
 import { ChatRoomChannel } from '@/server/api/stream/channels/chat-room.js';
+import type { ChannelRequest } from './channel.js';
+import type { ChannelConstructor } from './channel.js';
+import type Channel from './channel.js';
+import type { EventEmitter } from 'events';
+
 const MAX_CHANNELS_PER_CONNECTION = 32;
 const MAX_SUBSCRIBING_NOTES_PER_CONNECTION = 1536;
 
