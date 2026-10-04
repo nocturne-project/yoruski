@@ -4,11 +4,13 @@
 
 ```ts
 
-import type { AuthenticationResponseJSON } from '@simplewebauthn/types';
+import type { AuthenticationResponseJSON } from '@simplewebauthn/browser';
 import { EventEmitter } from 'eventemitter3';
 import { Options } from 'reconnecting-websocket';
-import type { PublicKeyCredentialRequestOptionsJSON as PublicKeyCredentialRequestOptionsJSON_2 } from '@simplewebauthn/types';
-import { reconnectingWebsocket } from 'reconnecting-websocket';
+import type { PublicKeyCredentialCreationOptionsJSON as PublicKeyCredentialCreationOptionsJSON_2 } from '@simplewebauthn/browser';
+import type { PublicKeyCredentialRequestOptionsJSON as PublicKeyCredentialRequestOptionsJSON_2 } from '@simplewebauthn/browser';
+import _ReconnectingWebSocket from 'reconnecting-websocket';
+import type { RegistrationResponseJSON } from '@simplewebauthn/browser';
 
 // Warning: (ae-forgotten-export) The symbol "components" needs to be exported by the entry point index.d.ts
 //
@@ -225,9 +227,6 @@ type AdminFederationDeleteAllFilesRequest = operations['admin___federation___del
 type AdminFederationRefreshRemoteInstanceMetadataRequest = operations['admin___federation___refresh-remote-instance-metadata']['requestBody']['content']['application/json'];
 
 // @public (undocumented)
-type AdminFederationRemoveAllFollowingByUserIdRequest = operations['admin___federation___remove-all-following-by-user-id']['requestBody']['content']['application/json'];
-
-// @public (undocumented)
 type AdminFederationRemoveAllFollowingRequest = operations['admin___federation___remove-all-following']['requestBody']['content']['application/json'];
 
 // @public (undocumented)
@@ -282,6 +281,9 @@ type AdminQueueJobsRequest = operations['admin___queue___jobs']['requestBody']['
 type AdminQueueJobsResponse = operations['admin___queue___jobs']['responses']['200']['content']['application/json'];
 
 // @public (undocumented)
+type AdminQueuePauseRequest = operations['admin___queue___pause']['requestBody']['content']['application/json'];
+
+// @public (undocumented)
 type AdminQueuePromoteJobsRequest = operations['admin___queue___promote-jobs']['requestBody']['content']['application/json'];
 
 // @public (undocumented)
@@ -295,6 +297,9 @@ type AdminQueueQueueStatsResponse = operations['admin___queue___queue-stats']['r
 
 // @public (undocumented)
 type AdminQueueRemoveJobRequest = operations['admin___queue___remove-job']['requestBody']['content']['application/json'];
+
+// @public (undocumented)
+type AdminQueueResumeRequest = operations['admin___queue___resume']['requestBody']['content']['application/json'];
 
 // @public (undocumented)
 type AdminQueueRetryJobRequest = operations['admin___queue___retry-job']['requestBody']['content']['application/json'];
@@ -429,6 +434,9 @@ type AdminSystemWebhookUpdateRequest = operations['admin___system-webhook___upda
 type AdminSystemWebhookUpdateResponse = operations['admin___system-webhook___update']['responses']['200']['content']['application/json'];
 
 // @public (undocumented)
+type AdminUnsetMfaRequest = operations['admin___unset-mfa']['requestBody']['content']['application/json'];
+
+// @public (undocumented)
 type AdminUnsetUserAvatarRequest = operations['admin___unset-user-avatar']['requestBody']['content']['application/json'];
 
 // @public (undocumented)
@@ -453,24 +461,6 @@ type AdminUpdateProxyAccountResponse = operations['admin___update-proxy-account'
 type AdminUpdateUserNoteRequest = operations['admin___update-user-note']['requestBody']['content']['application/json'];
 
 // @public (undocumented)
-type AdminUpdateUserSuspendedReasonRequest = operations['admin___update-user-suspended-reason']['requestBody']['content']['application/json'];
-
-// @public (undocumented)
-type AdminYoruqDiscloseRequest = operations['admin___yoruq___disclose']['requestBody']['content']['application/json'];
-
-// @public (undocumented)
-type AdminYoruqDiscloseResponse = operations['admin___yoruq___disclose']['responses']['200']['content']['application/json'];
-
-// @public (undocumented)
-type AdminYoruqSettingsResponse = operations['admin___yoruq___settings']['responses']['200']['content']['application/json'];
-
-// @public (undocumented)
-type AdminYoruqSettingsUpdateRequest = operations['admin___yoruq___settings___update']['requestBody']['content']['application/json'];
-
-// @public (undocumented)
-type AdminYoruqSettingsUpdateResponse = operations['admin___yoruq___settings___update']['responses']['200']['content']['application/json'];
-
-// @public (undocumented)
 type Announcement = components['schemas']['Announcement'];
 
 // @public (undocumented)
@@ -489,6 +479,42 @@ type AnnouncementsShowRequest = operations['announcements___show']['requestBody'
 
 // @public (undocumented)
 type AnnouncementsShowResponse = operations['announcements___show']['responses']['200']['content']['application/json'];
+
+// @public (undocumented)
+type Antenna = components['schemas']['Antenna'];
+
+// @public (undocumented)
+type AntennasCreateRequest = operations['antennas___create']['requestBody']['content']['application/json'];
+
+// @public (undocumented)
+type AntennasCreateResponse = operations['antennas___create']['responses']['200']['content']['application/json'];
+
+// @public (undocumented)
+type AntennasDeleteRequest = operations['antennas___delete']['requestBody']['content']['application/json'];
+
+// @public (undocumented)
+type AntennasListResponse = operations['antennas___list']['responses']['200']['content']['application/json'];
+
+// @public (undocumented)
+type AntennasNotesRequest = operations['antennas___notes']['requestBody']['content']['application/json'];
+
+// @public (undocumented)
+type AntennasNotesResponse = operations['antennas___notes']['responses']['200']['content']['application/json'];
+
+// @public (undocumented)
+type AntennasRemoveNoteRequest = operations['antennas___remove-note']['requestBody']['content']['application/json'];
+
+// @public (undocumented)
+type AntennasShowRequest = operations['antennas___show']['requestBody']['content']['application/json'];
+
+// @public (undocumented)
+type AntennasShowResponse = operations['antennas___show']['responses']['200']['content']['application/json'];
+
+// @public (undocumented)
+type AntennasUpdateRequest = operations['antennas___update']['requestBody']['content']['application/json'];
+
+// @public (undocumented)
+type AntennasUpdateResponse = operations['antennas___update']['responses']['200']['content']['application/json'];
 
 // @public (undocumented)
 type ApGetRequest = operations['ap___get']['requestBody']['content']['application/json'];
@@ -595,6 +621,15 @@ type BlockingListRequest = operations['blocking___list']['requestBody']['content
 type BlockingListResponse = operations['blocking___list']['responses']['200']['content']['application/json'];
 
 // @public (undocumented)
+type BubbleGameRankingRequest = operations['bubble-game___ranking']['requestBody']['content']['application/json'];
+
+// @public (undocumented)
+type BubbleGameRankingResponse = operations['bubble-game___ranking']['responses']['200']['content']['application/json'];
+
+// @public (undocumented)
+type BubbleGameRegisterRequest = operations['bubble-game___register']['requestBody']['content']['application/json'];
+
+// @public (undocumented)
 type Channel = components['schemas']['Channel'];
 
 // Warning: (ae-forgotten-export) The symbol "AnyOf" needs to be exported by the entry point index.d.ts
@@ -641,6 +676,7 @@ export type Channels = {
             readAllNotifications: () => void;
             unreadNotification: (payload: Notification_2) => void;
             notificationFlushed: () => void;
+            unreadAntenna: (payload: Antenna) => void;
             newChatMessage: (payload: ChatMessage) => void;
             readAllAnnouncements: () => void;
             myTokenRegenerated: () => void;
@@ -651,6 +687,7 @@ export type Channels = {
                 value: any | null;
             }) => void;
             driveFileCreated: (payload: DriveFile) => void;
+            readAntenna: (payload: Antenna) => void;
             receiveFollowRequest: (payload: User) => void;
             announcementCreated: (payload: AnnouncementCreated) => void;
         };
@@ -795,6 +832,62 @@ export type Channels = {
         };
         receives: null;
     };
+    reversi: {
+        params: null;
+        events: {
+            matched: (payload: {
+                game: ReversiGameDetailed;
+            }) => void;
+            invited: (payload: {
+                user: User;
+            }) => void;
+        };
+        receives: null;
+    };
+    reversiGame: {
+        params: {
+            gameId: string;
+        };
+        events: {
+            started: (payload: {
+                game: ReversiGameDetailed;
+            }) => void;
+            ended: (payload: {
+                winnerId: User['id'] | null;
+                game: ReversiGameDetailed;
+            }) => void;
+            canceled: (payload: {
+                userId: User['id'];
+            }) => void;
+            changeReadyStates: (payload: {
+                user1: boolean;
+                user2: boolean;
+            }) => void;
+            updateSettings: <K extends ReversiUpdateKey>(payload: {
+                userId: User['id'];
+                key: K;
+                value: ReversiGameDetailed[K];
+            }) => void;
+            log: (payload: {
+                time: number;
+                player: boolean;
+                operation: 'put';
+                pos: number;
+            } & {
+                id: string | null;
+            }) => void;
+        };
+        receives: {
+            putStone: {
+                pos: number;
+                id: string;
+            };
+            ready: boolean;
+            cancel: null | Record<string, never>;
+            updateSettings: ReversiUpdateSettings<ReversiUpdateKey>;
+            claimTimeIsUp: null | Record<string, never>;
+        };
+    };
     chatUser: {
         params: {
             otherId: string;
@@ -812,130 +905,10 @@ export type Channels = {
                 user?: UserLite;
                 messageId: ChatMessageLite['id'];
             }) => void;
-            read: (payload: {
-                messageId: ChatMessageLite['id'];
-                readerId: User['id'];
-            }) => void;
-            typing: (payload: {
-                userId: User['id'];
-                user?: UserLite;
-            }) => void;
-            typingStop: (payload: {
-                userId: User['id'];
-            }) => void;
-            drawingStroke: (payload: {
-                id: string;
-                userId: User['id'];
-                userName: string;
-                points: Array<{
-                    x: number;
-                    y: number;
-                    pressure?: number;
-                }>;
-                tool: 'pen' | 'eraser' | 'eyedropper';
-                color: string;
-                strokeWidth: number;
-                opacity: number;
-                timestamp: number;
-                layer?: number;
-            }) => void;
-            drawingProgress: (payload: {
-                id?: string;
-                userId?: User['id'];
-                points: Array<{
-                    x: number;
-                    y: number;
-                    pressure?: number;
-                }>;
-                tool: 'pen' | 'eraser' | 'eyedropper';
-                color: string;
-                strokeWidth?: number;
-                opacity?: number;
-                isComplete?: boolean;
-                layer?: number;
-                timestamp?: number;
-            }) => void;
-            cursorMove: (payload: {
-                userId: User['id'];
-                userName: string;
-                x: number;
-                y: number;
-                timestamp: number;
-            }) => void;
-            clearCanvas: (payload: {
-                userId: User['id'];
-                userName?: string;
-                timestamp: number;
-                layer?: number;
-            }) => void;
-            undoStroke: (payload: {
-                userId: User['id'];
-                userName?: string;
-                strokeId?: string;
-                timestamp: number;
-                layer?: number;
-            }) => void;
-            redoStroke: (payload: {
-                userId: User['id'];
-                userName?: string;
-                strokeId?: string;
-                timestamp: number;
-                layer?: number;
-            }) => void;
         };
         receives: {
             read: {
                 id: ChatMessageLite['id'];
-            };
-            typing: {
-                roomId?: string;
-            };
-            typingStop: {
-                roomId?: string;
-            };
-            drawingStroke: {
-                points: Array<{
-                    x: number;
-                    y: number;
-                    pressure?: number;
-                }>;
-                tool: 'pen' | 'eraser' | 'eyedropper';
-                color: string;
-                strokeWidth?: number;
-                opacity?: number;
-                layer?: number;
-            };
-            drawingProgress: {
-                points: Array<{
-                    x: number;
-                    y: number;
-                    pressure?: number;
-                }>;
-                tool: 'pen' | 'eraser' | 'eyedropper';
-                color: string;
-                strokeWidth?: number;
-                opacity?: number;
-                isComplete?: boolean;
-                layer?: number;
-            };
-            cursorMove: {
-                x: number;
-                y: number;
-            };
-            clearCanvas: {
-                layer?: number;
-            } | null;
-            undoStroke: {
-                layer?: number;
-                strokeId?: string;
-            };
-            redoStroke: {
-                layer?: number;
-                strokeId?: string;
-            };
-            canvasRasterized: {
-                imageData: string;
-                timestamp: number;
             };
         };
     };
@@ -956,134 +929,10 @@ export type Channels = {
                 user?: UserLite;
                 messageId: ChatMessageLite['id'];
             }) => void;
-            read: (payload: {
-                messageId: ChatMessageLite['id'];
-                readerId: User['id'];
-            }) => void;
-            typing: (payload: {
-                userId: User['id'];
-                user?: UserLite;
-            }) => void;
-            typingStop: (payload: {
-                userId: User['id'];
-            }) => void;
-            drawingStroke: (payload: {
-                id: string;
-                userId: User['id'];
-                userName: string;
-                points: Array<{
-                    x: number;
-                    y: number;
-                    pressure?: number;
-                }>;
-                tool: 'pen' | 'eraser' | 'eyedropper';
-                color: string;
-                strokeWidth: number;
-                opacity: number;
-                timestamp: number;
-                layer?: number;
-            }) => void;
-            drawingProgress: (payload: {
-                id?: string;
-                userId?: User['id'];
-                points: Array<{
-                    x: number;
-                    y: number;
-                    pressure?: number;
-                }>;
-                tool: 'pen' | 'eraser' | 'eyedropper';
-                color: string;
-                strokeWidth?: number;
-                opacity?: number;
-                isComplete?: boolean;
-                layer?: number;
-                timestamp?: number;
-            }) => void;
-            cursorMove: (payload: {
-                userId: User['id'];
-                userName: string;
-                x: number;
-                y: number;
-                timestamp: number;
-            }) => void;
-            clearCanvas: (payload: {
-                userId: User['id'];
-                userName?: string;
-                timestamp: number;
-                layer?: number;
-            }) => void;
-            undoStroke: (payload: {
-                userId: User['id'];
-                userName: string;
-                strokeId?: string;
-                timestamp: number;
-                layer?: number;
-            }) => void;
-            redoStroke: (payload: {
-                userId: User['id'];
-                userName: string;
-                strokeId?: string;
-                timestamp: number;
-                layer?: number;
-            }) => void;
         };
         receives: {
             read: {
                 id: ChatMessageLite['id'];
-            };
-            typing: {
-                roomId?: string;
-            };
-            typingStop: {
-                roomId?: string;
-            };
-            drawingStroke: {
-                points: Array<{
-                    x: number;
-                    y: number;
-                    pressure?: number;
-                }>;
-                tool: 'pen' | 'eraser' | 'eyedropper';
-                color: string;
-                strokeWidth?: number;
-                opacity?: number;
-                layer?: number;
-            };
-            drawingProgress: {
-                points: Array<{
-                    x: number;
-                    y: number;
-                    pressure?: number;
-                }>;
-                tool: 'pen' | 'eraser' | 'eyedropper';
-                color: string;
-                strokeWidth?: number;
-                opacity?: number;
-                isComplete?: boolean;
-                layer?: number;
-            };
-            cursorMove: {
-                x: number;
-                y: number;
-            };
-            clearCanvas: null | {
-                layer?: number;
-            };
-            undoStroke: {
-                userId?: User['id'];
-                timestamp: number;
-                layer?: number;
-                strokeId?: string;
-            };
-            redoStroke: {
-                userId?: User['id'];
-                timestamp: number;
-                layer?: number;
-                strokeId?: string;
-            };
-            canvasRasterized: {
-                imageData: string;
-                timestamp: number;
             };
         };
     };
@@ -1231,9 +1080,6 @@ type ChartsUsersRequest = operations['charts___users']['requestBody']['content']
 type ChartsUsersResponse = operations['charts___users']['responses']['200']['content']['application/json'];
 
 // @public (undocumented)
-type ChatGetSecretModeForUserRequest = operations['chat___get-secret-mode-for-user']['requestBody']['content']['application/json'];
-
-// @public (undocumented)
 type ChatHistoryRequest = operations['chat___history']['requestBody']['content']['application/json'];
 
 // @public (undocumented)
@@ -1268,15 +1114,6 @@ type ChatMessagesDeleteRequest = operations['chat___messages___delete']['request
 
 // @public (undocumented)
 type ChatMessagesReactRequest = operations['chat___messages___react']['requestBody']['content']['application/json'];
-
-// @public (undocumented)
-type ChatMessagesReadRequest = operations['chat___messages___read']['requestBody']['content']['application/json'];
-
-// @public (undocumented)
-type ChatMessagesReadUsersRequest = operations['chat___messages___read-users']['requestBody']['content']['application/json'];
-
-// @public (undocumented)
-type ChatMessagesReadUsersResponse = operations['chat___messages___read-users']['responses']['200']['content']['application/json'];
 
 // @public (undocumented)
 type ChatMessagesRoomTimelineRequest = operations['chat___messages___room-timeline']['requestBody']['content']['application/json'];
@@ -1322,12 +1159,6 @@ type ChatRoomsCreateResponse = operations['chat___rooms___create']['responses'][
 
 // @public (undocumented)
 type ChatRoomsDeleteRequest = operations['chat___rooms___delete']['requestBody']['content']['application/json'];
-
-// @public (undocumented)
-type ChatRoomsGetSecretModeRequest = operations['chat___rooms___get-secret-mode']['requestBody']['content']['application/json'];
-
-// @public (undocumented)
-type ChatRoomsGetSecretModeResponse = operations['chat___rooms___get-secret-mode']['responses']['200']['content']['application/json'];
 
 // @public (undocumented)
 type ChatRoomsInvitationsCreateRequest = operations['chat___rooms___invitations___create']['requestBody']['content']['application/json'];
@@ -1378,9 +1209,6 @@ type ChatRoomsOwnedRequest = operations['chat___rooms___owned']['requestBody']['
 type ChatRoomsOwnedResponse = operations['chat___rooms___owned']['responses']['200']['content']['application/json'];
 
 // @public (undocumented)
-type ChatRoomsSetSecretModeRequest = operations['chat___rooms___set-secret-mode']['requestBody']['content']['application/json'];
-
-// @public (undocumented)
 type ChatRoomsShowRequest = operations['chat___rooms___show']['requestBody']['content']['application/json'];
 
 // @public (undocumented)
@@ -1391,9 +1219,6 @@ type ChatRoomsUpdateRequest = operations['chat___rooms___update']['requestBody']
 
 // @public (undocumented)
 type ChatRoomsUpdateResponse = operations['chat___rooms___update']['responses']['200']['content']['application/json'];
-
-// @public (undocumented)
-type ChatSetSecretModeForUserRequest = operations['chat___set-secret-mode-for-user']['requestBody']['content']['application/json'];
 
 // @public (undocumented)
 type Clip = components['schemas']['Clip'];
@@ -1505,9 +1330,6 @@ type DriveFilesShowRequest = operations['drive___files___show']['requestBody']['
 
 // @public (undocumented)
 type DriveFilesShowResponse = operations['drive___files___show']['responses']['200']['content']['application/json'];
-
-// @public (undocumented)
-type DriveFilesToggleIllustrationHighlightExclusionRequest = operations['drive___files___toggle-illustration-highlight-exclusion']['requestBody']['content']['application/json'];
 
 // @public (undocumented)
 type DriveFilesUpdateRequest = operations['drive___files___update']['requestBody']['content']['application/json'];
@@ -1663,6 +1485,14 @@ export type Endpoints = Overwrite<Endpoints_2, {
             };
         };
     };
+    'i/2fa/register-key': {
+        req: I2faRegisterKeyRequest;
+        res: I2faRegisterKeyResponse_2;
+    };
+    'i/2fa/key-done': {
+        req: I2faKeyDoneRequest_2;
+        res: I2faKeyDoneResponse;
+    };
     'admin/roles/create': {
         req: Overwrite<AdminRolesCreateRequest, {
             policies: PartialRolePolicyOverride;
@@ -1702,6 +1532,8 @@ declare namespace entities {
         SigninWithPasskeyRequest,
         SigninWithPasskeyInitResponse,
         SigninWithPasskeyResponse,
+        I2faRegisterKeyResponse_2 as I2faRegisterKeyResponse,
+        I2faKeyDoneRequest_2 as I2faKeyDoneRequest,
         PartialRolePolicyOverride,
         EmptyRequest,
         EmptyResponse,
@@ -1767,7 +1599,6 @@ declare namespace entities {
         AdminFederationDeleteAllFilesRequest,
         AdminFederationRefreshRemoteInstanceMetadataRequest,
         AdminFederationRemoveAllFollowingRequest,
-        AdminFederationRemoveAllFollowingByUserIdRequest,
         AdminFederationUpdateInstanceRequest,
         AdminForwardAbuseUserReportRequest,
         AdminGetIndexStatsResponse,
@@ -1785,11 +1616,13 @@ declare namespace entities {
         AdminQueueInboxDelayedResponse,
         AdminQueueJobsRequest,
         AdminQueueJobsResponse,
+        AdminQueuePauseRequest,
         AdminQueuePromoteJobsRequest,
         AdminQueueQueueStatsRequest,
         AdminQueueQueueStatsResponse,
         AdminQueueQueuesResponse,
         AdminQueueRemoveJobRequest,
+        AdminQueueResumeRequest,
         AdminQueueRetryJobRequest,
         AdminQueueShowJobRequest,
         AdminQueueShowJobResponse,
@@ -1834,6 +1667,7 @@ declare namespace entities {
         AdminSystemWebhookTestRequest,
         AdminSystemWebhookUpdateRequest,
         AdminSystemWebhookUpdateResponse,
+        AdminUnsetMfaRequest,
         AdminUnsetUserAvatarRequest,
         AdminUnsetUserBannerRequest,
         AdminUnsuspendUserRequest,
@@ -1842,16 +1676,21 @@ declare namespace entities {
         AdminUpdateProxyAccountRequest,
         AdminUpdateProxyAccountResponse,
         AdminUpdateUserNoteRequest,
-        AdminUpdateUserSuspendedReasonRequest,
-        AdminYoruqDiscloseRequest,
-        AdminYoruqDiscloseResponse,
-        AdminYoruqSettingsResponse,
-        AdminYoruqSettingsUpdateRequest,
-        AdminYoruqSettingsUpdateResponse,
         AnnouncementsRequest,
         AnnouncementsResponse,
         AnnouncementsShowRequest,
         AnnouncementsShowResponse,
+        AntennasCreateRequest,
+        AntennasCreateResponse,
+        AntennasDeleteRequest,
+        AntennasListResponse,
+        AntennasNotesRequest,
+        AntennasNotesResponse,
+        AntennasRemoveNoteRequest,
+        AntennasShowRequest,
+        AntennasShowResponse,
+        AntennasUpdateRequest,
+        AntennasUpdateResponse,
         ApGetRequest,
         ApGetResponse,
         ApShowRequest,
@@ -1873,6 +1712,9 @@ declare namespace entities {
         BlockingDeleteResponse,
         BlockingListRequest,
         BlockingListResponse,
+        BubbleGameRankingRequest,
+        BubbleGameRankingResponse,
+        BubbleGameRegisterRequest,
         ChannelsCreateRequest,
         ChannelsCreateResponse,
         ChannelsFavoriteRequest,
@@ -1920,7 +1762,6 @@ declare namespace entities {
         ChartsUserReactionsResponse,
         ChartsUsersRequest,
         ChartsUsersResponse,
-        ChatGetSecretModeForUserRequest,
         ChatHistoryRequest,
         ChatHistoryResponse,
         ChatMessagesCreateToRoomRequest,
@@ -1929,9 +1770,6 @@ declare namespace entities {
         ChatMessagesCreateToUserResponse,
         ChatMessagesDeleteRequest,
         ChatMessagesReactRequest,
-        ChatMessagesReadRequest,
-        ChatMessagesReadUsersRequest,
-        ChatMessagesReadUsersResponse,
         ChatMessagesRoomTimelineRequest,
         ChatMessagesRoomTimelineResponse,
         ChatMessagesSearchRequest,
@@ -1944,8 +1782,6 @@ declare namespace entities {
         ChatRoomsCreateRequest,
         ChatRoomsCreateResponse,
         ChatRoomsDeleteRequest,
-        ChatRoomsGetSecretModeRequest,
-        ChatRoomsGetSecretModeResponse,
         ChatRoomsInvitationsCreateRequest,
         ChatRoomsInvitationsCreateResponse,
         ChatRoomsInvitationsIgnoreRequest,
@@ -1962,12 +1798,10 @@ declare namespace entities {
         ChatRoomsMuteRequest,
         ChatRoomsOwnedRequest,
         ChatRoomsOwnedResponse,
-        ChatRoomsSetSecretModeRequest,
         ChatRoomsShowRequest,
         ChatRoomsShowResponse,
         ChatRoomsUpdateRequest,
         ChatRoomsUpdateResponse,
-        ChatSetSecretModeForUserRequest,
         ClipsAddNoteRequest,
         ClipsCreateRequest,
         ClipsCreateResponse,
@@ -2003,7 +1837,6 @@ declare namespace entities {
         DriveFilesMoveBulkRequest,
         DriveFilesShowRequest,
         DriveFilesShowResponse,
-        DriveFilesToggleIllustrationHighlightExclusionRequest,
         DriveFilesUpdateRequest,
         DriveFilesUpdateResponse,
         DriveFilesUploadFromUrlRequest,
@@ -2067,6 +1900,8 @@ declare namespace entities {
         FollowingDeleteResponse,
         FollowingInvalidateRequest,
         FollowingInvalidateResponse,
+        FollowingListRequest,
+        FollowingListResponse,
         FollowingRequestsAcceptRequest,
         FollowingRequestsCancelRequest,
         FollowingRequestsCancelResponse,
@@ -2094,8 +1929,6 @@ declare namespace entities {
         GalleryPostsUpdateResponse,
         GetAvatarDecorationsResponse,
         GetOnlineUsersCountResponse,
-        HashtagsIllustrationRequest,
-        HashtagsIllustrationResponse,
         HashtagsListRequest,
         HashtagsListResponse,
         HashtagsSearchRequest,
@@ -2108,13 +1941,11 @@ declare namespace entities {
         IResponse,
         I2faDoneRequest,
         I2faDoneResponse,
-        I2faKeyDoneRequest,
         I2faKeyDoneResponse,
         I2faPasswordLessRequest,
         I2faRegisterRequest,
         I2faRegisterResponse,
         I2faRegisterKeyRequest,
-        I2faRegisterKeyResponse,
         I2faRemoveKeyRequest,
         I2faUnregisterRequest,
         I2faUpdateKeyRequest,
@@ -2132,6 +1963,7 @@ declare namespace entities {
         IGalleryLikesResponse,
         IGalleryPostsRequest,
         IGalleryPostsResponse,
+        IImportAntennasRequest,
         IImportBlockingRequest,
         IImportFollowingRequest,
         IImportMutingRequest,
@@ -2195,10 +2027,6 @@ declare namespace entities {
         MuteListResponse,
         MyAppsRequest,
         MyAppsResponse,
-        NightPointsMyResponse,
-        NightPointsRankingRequest,
-        NightPointsRankingResponse,
-        NightStatusResponse,
         NotesRequest,
         NotesResponse,
         NotesChildrenRequest,
@@ -2224,18 +2052,8 @@ declare namespace entities {
         NotesFeaturedResponse,
         NotesGlobalTimelineRequest,
         NotesGlobalTimelineResponse,
-        NotesHighlightIllustrationsRequest,
-        NotesHighlightIllustrationsResponse,
         NotesHybridTimelineRequest,
         NotesHybridTimelineResponse,
-        NotesIllustrationRequest,
-        NotesIllustrationResponse,
-        NotesIllustrationRankingRequest,
-        NotesIllustrationRankingResponse,
-        NotesIllustrationsByTagRequest,
-        NotesIllustrationsByTagResponse,
-        NotesIllustrationsByTagRankingRequest,
-        NotesIllustrationsByTagRankingResponse,
         NotesLocalTimelineRequest,
         NotesLocalTimelineResponse,
         NotesMentionsRequest,
@@ -2268,7 +2086,6 @@ declare namespace entities {
         NotesTranslateRequest,
         NotesTranslateResponse,
         NotesUnrenoteRequest,
-        NotesUpdateVisibilityRequest,
         NotesUserListTimelineRequest,
         NotesUserListTimelineResponse,
         NotificationsCreateRequest,
@@ -2292,7 +2109,17 @@ declare namespace entities {
         RequestResetPasswordRequest,
         ResetPasswordRequest,
         RetentionResponse,
-        RolesListRequest,
+        ReversiCancelMatchRequest,
+        ReversiGamesRequest,
+        ReversiGamesResponse,
+        ReversiInvitationsResponse,
+        ReversiMatchRequest,
+        ReversiMatchResponse,
+        ReversiShowGameRequest,
+        ReversiShowGameResponse,
+        ReversiSurrenderRequest,
+        ReversiVerifyRequest,
+        ReversiVerifyResponse,
         RolesListResponse,
         RolesNotesRequest,
         RolesNotesResponse,
@@ -2372,31 +2199,6 @@ declare namespace entities {
         V2AdminEmojiListRequest,
         V2AdminEmojiListResponse,
         VerifyEmailRequest,
-        YoruqAnnounceRequest,
-        YoruqAnnounceResponse,
-        YoruqMuteCreateRequest,
-        YoruqMuteDeleteRequest,
-        YoruqMuteListResponse,
-        YoruqQuestionsAnswerRequest,
-        YoruqQuestionsAnswerResponse,
-        YoruqQuestionsAnsweredRequest,
-        YoruqQuestionsAnsweredResponse,
-        YoruqQuestionsDeleteRequest,
-        YoruqQuestionsReceivedRequest,
-        YoruqQuestionsReceivedResponse,
-        YoruqQuestionsReportRequest,
-        YoruqQuestionsReportResponse,
-        YoruqQuestionsSendRequest,
-        YoruqQuestionsSendResponse,
-        YoruqQuestionsSentRequest,
-        YoruqQuestionsSentResponse,
-        YoruqSettingsGenerateKeyRequest,
-        YoruqSettingsGenerateKeyResponse,
-        YoruqSettingsGetResponse,
-        YoruqSettingsShowRequest,
-        YoruqSettingsShowResponse,
-        YoruqSettingsUpdateRequest,
-        YoruqSettingsUpdateResponse,
         Error_2 as Error,
         UserLite,
         UserDetailedNotMeOnly,
@@ -2431,6 +2233,7 @@ declare namespace entities {
         QueueCount,
         QueueMetrics,
         QueueJob,
+        Antenna,
         Clip,
         FederationInstance,
         GalleryPost,
@@ -2450,6 +2253,8 @@ declare namespace entities {
         RoleLite,
         Role,
         RolePolicies,
+        ReversiGameLite,
+        ReversiGameDetailed,
         MetaLite,
         MetaDetailedOnly,
         MetaDetailed,
@@ -2615,6 +2420,12 @@ type FollowingInvalidateRequest = operations['following___invalidate']['requestB
 type FollowingInvalidateResponse = operations['following___invalidate']['responses']['200']['content']['application/json'];
 
 // @public (undocumented)
+type FollowingListRequest = operations['following___list']['requestBody']['content']['application/json'];
+
+// @public (undocumented)
+type FollowingListResponse = operations['following___list']['responses']['200']['content']['application/json'];
+
+// @public (undocumented)
 type FollowingRequestsAcceptRequest = operations['following___requests___accept']['requestBody']['content']['application/json'];
 
 // @public (undocumented)
@@ -2705,12 +2516,6 @@ type GetOnlineUsersCountResponse = operations['get-online-users-count']['respons
 type Hashtag = components['schemas']['Hashtag'];
 
 // @public (undocumented)
-type HashtagsIllustrationRequest = operations['hashtags___illustration']['requestBody']['content']['application/json'];
-
-// @public (undocumented)
-type HashtagsIllustrationResponse = operations['hashtags___illustration']['responses']['200']['content']['application/json'];
-
-// @public (undocumented)
 type HashtagsListRequest = operations['hashtags___list']['requestBody']['content']['application/json'];
 
 // @public (undocumented)
@@ -2744,7 +2549,12 @@ type I2faDoneRequest = operations['i___2fa___done']['requestBody']['content']['a
 type I2faDoneResponse = operations['i___2fa___done']['responses']['200']['content']['application/json'];
 
 // @public (undocumented)
-type I2faKeyDoneRequest = operations['i___2fa___key-done']['requestBody']['content']['application/json'];
+type I2faKeyDoneRequest_2 = {
+    password: string;
+    token?: string | null;
+    name: string;
+    credential: RegistrationResponseJSON;
+};
 
 // @public (undocumented)
 type I2faKeyDoneResponse = operations['i___2fa___key-done']['responses']['200']['content']['application/json'];
@@ -2756,7 +2566,7 @@ type I2faPasswordLessRequest = operations['i___2fa___password-less']['requestBod
 type I2faRegisterKeyRequest = operations['i___2fa___register-key']['requestBody']['content']['application/json'];
 
 // @public (undocumented)
-type I2faRegisterKeyResponse = operations['i___2fa___register-key']['responses']['200']['content']['application/json'];
+type I2faRegisterKeyResponse_2 = PublicKeyCredentialCreationOptionsJSON_2;
 
 // @public (undocumented)
 type I2faRegisterRequest = operations['i___2fa___register']['requestBody']['content']['application/json'];
@@ -2835,6 +2645,9 @@ type IGalleryPostsRequest = operations['i___gallery___posts']['requestBody']['co
 
 // @public (undocumented)
 type IGalleryPostsResponse = operations['i___gallery___posts']['responses']['200']['content']['application/json'];
+
+// @public (undocumented)
+type IImportAntennasRequest = operations['i___import-antennas']['requestBody']['content']['application/json'];
 
 // @public (undocumented)
 type IImportBlockingRequest = operations['i___import-blocking']['requestBody']['content']['application/json'];
@@ -3071,6 +2884,8 @@ type MiauthGenTokenRequest = operations['miauth___gen-token']['requestBody']['co
 // @public (undocumented)
 type MiauthGenTokenResponse = operations['miauth___gen-token']['responses']['200']['content']['application/json'];
 
+// Warning: (ae-forgotten-export) The symbol "ModerationLogPayloads" needs to be exported by the entry point index.d.ts
+//
 // @public (undocumented)
 type ModerationLog = {
     id: ID;
@@ -3078,165 +2893,14 @@ type ModerationLog = {
     userId: User['id'];
     user: UserDetailedNotMe;
 } & ({
-    type: 'updateServerSettings';
-    info: ModerationLogPayloads['updateServerSettings'];
-} | {
-    type: 'suspend';
-    info: ModerationLogPayloads['suspend'];
-} | {
-    type: 'unsuspend';
-    info: ModerationLogPayloads['unsuspend'];
-} | {
-    type: 'updateUserNote';
-    info: ModerationLogPayloads['updateUserNote'];
-} | {
-    type: 'addCustomEmoji';
-    info: ModerationLogPayloads['addCustomEmoji'];
-} | {
-    type: 'updateCustomEmoji';
-    info: ModerationLogPayloads['updateCustomEmoji'];
-} | {
-    type: 'deleteCustomEmoji';
-    info: ModerationLogPayloads['deleteCustomEmoji'];
-} | {
-    type: 'assignRole';
-    info: ModerationLogPayloads['assignRole'];
-} | {
-    type: 'unassignRole';
-    info: ModerationLogPayloads['unassignRole'];
-} | {
-    type: 'createRole';
-    info: ModerationLogPayloads['createRole'];
-} | {
-    type: 'updateRole';
-    info: ModerationLogPayloads['updateRole'];
-} | {
-    type: 'deleteRole';
-    info: ModerationLogPayloads['deleteRole'];
-} | {
-    type: 'clearQueue';
-    info: ModerationLogPayloads['clearQueue'];
-} | {
-    type: 'promoteQueue';
-    info: ModerationLogPayloads['promoteQueue'];
-} | {
-    type: 'deleteDriveFile';
-    info: ModerationLogPayloads['deleteDriveFile'];
-} | {
-    type: 'deleteNote';
-    info: ModerationLogPayloads['deleteNote'];
-} | {
-    type: 'createGlobalAnnouncement';
-    info: ModerationLogPayloads['createGlobalAnnouncement'];
-} | {
-    type: 'createUserAnnouncement';
-    info: ModerationLogPayloads['createUserAnnouncement'];
-} | {
-    type: 'updateGlobalAnnouncement';
-    info: ModerationLogPayloads['updateGlobalAnnouncement'];
-} | {
-    type: 'updateUserAnnouncement';
-    info: ModerationLogPayloads['updateUserAnnouncement'];
-} | {
-    type: 'deleteGlobalAnnouncement';
-    info: ModerationLogPayloads['deleteGlobalAnnouncement'];
-} | {
-    type: 'deleteUserAnnouncement';
-    info: ModerationLogPayloads['deleteUserAnnouncement'];
-} | {
-    type: 'resetPassword';
-    info: ModerationLogPayloads['resetPassword'];
-} | {
-    type: 'suspendRemoteInstance';
-    info: ModerationLogPayloads['suspendRemoteInstance'];
-} | {
-    type: 'unsuspendRemoteInstance';
-    info: ModerationLogPayloads['unsuspendRemoteInstance'];
-} | {
-    type: 'updateRemoteInstanceNote';
-    info: ModerationLogPayloads['updateRemoteInstanceNote'];
-} | {
-    type: 'markSensitiveDriveFile';
-    info: ModerationLogPayloads['markSensitiveDriveFile'];
-} | {
-    type: 'unmarkSensitiveDriveFile';
-    info: ModerationLogPayloads['unmarkSensitiveDriveFile'];
-} | {
-    type: 'createInvitation';
-    info: ModerationLogPayloads['createInvitation'];
-} | {
-    type: 'createAd';
-    info: ModerationLogPayloads['createAd'];
-} | {
-    type: 'updateAd';
-    info: ModerationLogPayloads['updateAd'];
-} | {
-    type: 'deleteAd';
-    info: ModerationLogPayloads['deleteAd'];
-} | {
-    type: 'createAvatarDecoration';
-    info: ModerationLogPayloads['createAvatarDecoration'];
-} | {
-    type: 'updateAvatarDecoration';
-    info: ModerationLogPayloads['updateAvatarDecoration'];
-} | {
-    type: 'deleteAvatarDecoration';
-    info: ModerationLogPayloads['deleteAvatarDecoration'];
-} | {
-    type: 'resolveAbuseReport';
-    info: ModerationLogPayloads['resolveAbuseReport'];
-} | {
-    type: 'forwardAbuseReport';
-    info: ModerationLogPayloads['forwardAbuseReport'];
-} | {
-    type: 'updateAbuseReportNote';
-    info: ModerationLogPayloads['updateAbuseReportNote'];
-} | {
-    type: 'unsetUserAvatar';
-    info: ModerationLogPayloads['unsetUserAvatar'];
-} | {
-    type: 'unsetUserBanner';
-    info: ModerationLogPayloads['unsetUserBanner'];
-} | {
-    type: 'createSystemWebhook';
-    info: ModerationLogPayloads['createSystemWebhook'];
-} | {
-    type: 'updateSystemWebhook';
-    info: ModerationLogPayloads['updateSystemWebhook'];
-} | {
-    type: 'deleteSystemWebhook';
-    info: ModerationLogPayloads['deleteSystemWebhook'];
-} | {
-    type: 'createAbuseReportNotificationRecipient';
-    info: ModerationLogPayloads['createAbuseReportNotificationRecipient'];
-} | {
-    type: 'updateAbuseReportNotificationRecipient';
-    info: ModerationLogPayloads['updateAbuseReportNotificationRecipient'];
-} | {
-    type: 'deleteAbuseReportNotificationRecipient';
-    info: ModerationLogPayloads['deleteAbuseReportNotificationRecipient'];
-} | {
-    type: 'deleteAccount';
-    info: ModerationLogPayloads['deleteAccount'];
-} | {
-    type: 'deletePage';
-    info: ModerationLogPayloads['deletePage'];
-} | {
-    type: 'deleteFlash';
-    info: ModerationLogPayloads['deleteFlash'];
-} | {
-    type: 'deleteGalleryPost';
-    info: ModerationLogPayloads['deleteGalleryPost'];
-} | {
-    type: 'deleteChatRoom';
-    info: ModerationLogPayloads['deleteChatRoom'];
-} | {
-    type: 'updateProxyAccountDescription';
-    info: ModerationLogPayloads['updateProxyAccountDescription'];
-});
+    [K in keyof ModerationLogPayloads]: {
+        type: K;
+        info: ModerationLogPayloads[K];
+    };
+}[keyof ModerationLogPayloads]);
 
 // @public (undocumented)
-export const moderationLogTypes: readonly ["updateServerSettings", "suspend", "unsuspend", "updateUserNote", "addCustomEmoji", "updateCustomEmoji", "deleteCustomEmoji", "assignRole", "unassignRole", "createRole", "updateRole", "deleteRole", "clearQueue", "promoteQueue", "deleteDriveFile", "deleteNote", "createGlobalAnnouncement", "createUserAnnouncement", "updateGlobalAnnouncement", "updateUserAnnouncement", "deleteGlobalAnnouncement", "deleteUserAnnouncement", "resetPassword", "suspendRemoteInstance", "unsuspendRemoteInstance", "updateRemoteInstanceNote", "markSensitiveDriveFile", "unmarkSensitiveDriveFile", "resolveAbuseReport", "forwardAbuseReport", "updateAbuseReportNote", "createInvitation", "createAd", "updateAd", "deleteAd", "createAvatarDecoration", "updateAvatarDecoration", "deleteAvatarDecoration", "unsetUserAvatar", "unsetUserBanner", "createSystemWebhook", "updateSystemWebhook", "deleteSystemWebhook", "createAbuseReportNotificationRecipient", "updateAbuseReportNotificationRecipient", "deleteAbuseReportNotificationRecipient", "deleteAccount", "deletePage", "deleteFlash", "deleteGalleryPost", "deleteChatRoom", "updateProxyAccountDescription"];
+export const moderationLogTypes: readonly ["updateServerSettings", "suspend", "unsuspend", "updateUserNote", "addCustomEmoji", "updateCustomEmoji", "deleteCustomEmoji", "assignRole", "unassignRole", "createRole", "updateRole", "deleteRole", "clearQueue", "promoteQueue", "deleteDriveFile", "deleteNote", "createGlobalAnnouncement", "createUserAnnouncement", "updateGlobalAnnouncement", "updateUserAnnouncement", "deleteGlobalAnnouncement", "deleteUserAnnouncement", "resetPassword", "suspendRemoteInstance", "unsuspendRemoteInstance", "updateRemoteInstanceNote", "markSensitiveDriveFile", "unmarkSensitiveDriveFile", "resolveAbuseReport", "forwardAbuseReport", "updateAbuseReportNote", "createInvitation", "createAd", "updateAd", "deleteAd", "createAvatarDecoration", "updateAvatarDecoration", "deleteAvatarDecoration", "unsetMfa", "unsetUserAvatar", "unsetUserBanner", "createSystemWebhook", "updateSystemWebhook", "deleteSystemWebhook", "createAbuseReportNotificationRecipient", "updateAbuseReportNotificationRecipient", "deleteAbuseReportNotificationRecipient", "deleteAccount", "deletePage", "deleteFlash", "deleteGalleryPost", "deleteChatRoom", "updateProxyAccountDescription"];
 
 // @public (undocumented)
 type MuteCreateRequest = operations['mute___create']['requestBody']['content']['application/json'];
@@ -3261,18 +2925,6 @@ type MyAppsRequest = operations['my___apps']['requestBody']['content']['applicat
 
 // @public (undocumented)
 type MyAppsResponse = operations['my___apps']['responses']['200']['content']['application/json'];
-
-// @public (undocumented)
-type NightPointsMyResponse = operations['night-points___my']['responses']['200']['content']['application/json'];
-
-// @public (undocumented)
-type NightPointsRankingRequest = operations['night-points___ranking']['requestBody']['content']['application/json'];
-
-// @public (undocumented)
-type NightPointsRankingResponse = operations['night-points___ranking']['responses']['200']['content']['application/json'];
-
-// @public (undocumented)
-type NightStatusResponse = operations['night-status']['responses']['200']['content']['application/json'];
 
 // @public (undocumented)
 type Note = components['schemas']['Note'];
@@ -3366,40 +3018,10 @@ type NotesGlobalTimelineRequest = operations['notes___global-timeline']['request
 type NotesGlobalTimelineResponse = operations['notes___global-timeline']['responses']['200']['content']['application/json'];
 
 // @public (undocumented)
-type NotesHighlightIllustrationsRequest = operations['notes___highlight-illustrations']['requestBody']['content']['application/json'];
-
-// @public (undocumented)
-type NotesHighlightIllustrationsResponse = operations['notes___highlight-illustrations']['responses']['200']['content']['application/json'];
-
-// @public (undocumented)
 type NotesHybridTimelineRequest = operations['notes___hybrid-timeline']['requestBody']['content']['application/json'];
 
 // @public (undocumented)
 type NotesHybridTimelineResponse = operations['notes___hybrid-timeline']['responses']['200']['content']['application/json'];
-
-// @public (undocumented)
-type NotesIllustrationRankingRequest = operations['notes___illustration-ranking']['requestBody']['content']['application/json'];
-
-// @public (undocumented)
-type NotesIllustrationRankingResponse = operations['notes___illustration-ranking']['responses']['200']['content']['application/json'];
-
-// @public (undocumented)
-type NotesIllustrationRequest = operations['notes___illustration']['requestBody']['content']['application/json'];
-
-// @public (undocumented)
-type NotesIllustrationResponse = operations['notes___illustration']['responses']['200']['content']['application/json'];
-
-// @public (undocumented)
-type NotesIllustrationsByTagRankingRequest = operations['notes___illustrations-by-tag-ranking']['requestBody']['content']['application/json'];
-
-// @public (undocumented)
-type NotesIllustrationsByTagRankingResponse = operations['notes___illustrations-by-tag-ranking']['responses']['200']['content']['application/json'];
-
-// @public (undocumented)
-type NotesIllustrationsByTagRequest = operations['notes___illustrations-by-tag']['requestBody']['content']['application/json'];
-
-// @public (undocumented)
-type NotesIllustrationsByTagResponse = operations['notes___illustrations-by-tag']['responses']['200']['content']['application/json'];
 
 // @public (undocumented)
 type NotesLocalTimelineRequest = operations['notes___local-timeline']['requestBody']['content']['application/json'];
@@ -3504,9 +3126,6 @@ type NotesTranslateResponse = operations['notes___translate']['responses']['200'
 type NotesUnrenoteRequest = operations['notes___unrenote']['requestBody']['content']['application/json'];
 
 // @public (undocumented)
-type NotesUpdateVisibilityRequest = operations['notes___update-visibility']['requestBody']['content']['application/json'];
-
-// @public (undocumented)
 type NotesUserListTimelineRequest = operations['notes___user-list-timeline']['requestBody']['content']['application/json'];
 
 // @public (undocumented)
@@ -3522,7 +3141,7 @@ type Notification_2 = components['schemas']['Notification'];
 type NotificationsCreateRequest = operations['notifications___create']['requestBody']['content']['application/json'];
 
 // @public (undocumented)
-export const notificationTypes: readonly ["note", "follow", "mention", "reply", "renote", "quote", "reaction", "pollEnded", "scheduledNotePosted", "scheduledNotePostFailed", "receiveFollowRequest", "followRequestAccepted", "app", "roleAssigned", "chatRoomInvitationReceived", "achievementEarned", "exportCompleted", "test", "login", "createToken", "yoruqQuestion"];
+export const notificationTypes: readonly ["note", "follow", "mention", "reply", "renote", "quote", "reaction", "pollEnded", "scheduledNotePosted", "scheduledNotePostFailed", "receiveFollowRequest", "followRequestAccepted", "app", "roleAssigned", "chatRoomInvitationReceived", "achievementEarned", "exportCompleted", "test", "login", "createToken"];
 
 // @public (undocumented)
 export function nyaize(text: string): string;
@@ -3585,7 +3204,7 @@ type PartialRolePolicyOverride = Partial<{
 }>;
 
 // @public (undocumented)
-export const permissions: readonly ["read:account", "write:account", "read:blocks", "write:blocks", "read:drive", "write:drive", "read:favorites", "write:favorites", "read:following", "write:following", "read:messaging", "write:messaging", "read:mutes", "write:mutes", "write:notes", "read:notifications", "write:notifications", "read:reactions", "write:reactions", "write:votes", "read:pages", "write:pages", "write:page-likes", "read:page-likes", "read:user-groups", "write:user-groups", "read:channels", "write:channels", "read:gallery", "write:gallery", "read:gallery-likes", "write:gallery-likes", "read:flash", "write:flash", "read:flash-likes", "write:flash-likes", "read:admin:abuse-user-reports", "write:admin:delete-account", "write:admin:delete-all-files-of-a-user", "read:admin:index-stats", "read:admin:table-stats", "read:admin:user-ips", "read:admin:meta", "write:admin:reset-password", "write:admin:resolve-abuse-user-report", "write:admin:send-email", "read:admin:server-info", "read:admin:show-moderation-log", "read:admin:show-user", "write:admin:suspend-user", "write:admin:unset-user-avatar", "write:admin:unset-user-banner", "write:admin:unsuspend-user", "write:admin:meta", "write:admin:user-note", "write:admin:roles", "read:admin:roles", "write:admin:relays", "read:admin:relays", "write:admin:invite-codes", "read:admin:invite-codes", "write:admin:announcements", "read:admin:announcements", "write:admin:avatar-decorations", "read:admin:avatar-decorations", "write:admin:federation", "write:admin:account", "read:admin:account", "write:admin:emoji", "read:admin:emoji", "write:admin:queue", "read:admin:queue", "write:admin:promo", "write:admin:drive", "read:admin:drive", "write:admin:ad", "read:admin:ad", "write:invite-codes", "read:invite-codes", "write:clip-favorite", "read:clip-favorite", "read:federation", "write:report-abuse", "write:chat", "read:chat", "write:yoruq", "read:yoruq"];
+export const permissions: readonly ["read:account", "write:account", "read:blocks", "write:blocks", "read:drive", "write:drive", "read:favorites", "write:favorites", "read:following", "write:following", "read:messaging", "write:messaging", "read:mutes", "write:mutes", "write:notes", "read:notifications", "write:notifications", "read:reactions", "write:reactions", "write:votes", "read:pages", "write:pages", "write:page-likes", "read:page-likes", "read:user-groups", "write:user-groups", "read:channels", "write:channels", "read:gallery", "write:gallery", "read:gallery-likes", "write:gallery-likes", "read:flash", "write:flash", "read:flash-likes", "write:flash-likes", "read:admin:abuse-user-reports", "write:admin:delete-account", "write:admin:delete-all-files-of-a-user", "read:admin:index-stats", "read:admin:table-stats", "read:admin:user-ips", "read:admin:meta", "write:admin:reset-password", "write:admin:resolve-abuse-user-report", "write:admin:send-email", "read:admin:server-info", "read:admin:show-moderation-log", "read:admin:show-user", "write:admin:suspend-user", "write:admin:unset-mfa", "write:admin:unset-user-avatar", "write:admin:unset-user-banner", "write:admin:unsuspend-user", "write:admin:meta", "write:admin:user-note", "write:admin:roles", "read:admin:roles", "write:admin:relays", "read:admin:relays", "write:admin:invite-codes", "read:admin:invite-codes", "write:admin:announcements", "read:admin:announcements", "write:admin:avatar-decorations", "read:admin:avatar-decorations", "write:admin:federation", "write:admin:account", "read:admin:account", "write:admin:emoji", "read:admin:emoji", "write:admin:queue", "read:admin:queue", "write:admin:promo", "write:admin:drive", "read:admin:drive", "write:admin:ad", "read:admin:ad", "write:invite-codes", "read:invite-codes", "write:clip-favorite", "read:clip-favorite", "read:federation", "write:report-abuse", "write:chat", "read:chat"];
 
 // @public (undocumented)
 type PingResponse = operations['ping']['responses']['200']['content']['application/json'];
@@ -3662,7 +3281,46 @@ type ResetPasswordRequest = operations['reset-password']['requestBody']['content
 type RetentionResponse = operations['retention']['responses']['200']['content']['application/json'];
 
 // @public (undocumented)
-export const reversiUpdateKeys: readonly [];
+type ReversiCancelMatchRequest = operations['reversi___cancel-match']['requestBody']['content']['application/json'];
+
+// @public (undocumented)
+type ReversiGameDetailed = components['schemas']['ReversiGameDetailed'];
+
+// @public (undocumented)
+type ReversiGameLite = components['schemas']['ReversiGameLite'];
+
+// @public (undocumented)
+type ReversiGamesRequest = operations['reversi___games']['requestBody']['content']['application/json'];
+
+// @public (undocumented)
+type ReversiGamesResponse = operations['reversi___games']['responses']['200']['content']['application/json'];
+
+// @public (undocumented)
+type ReversiInvitationsResponse = operations['reversi___invitations']['responses']['200']['content']['application/json'];
+
+// @public (undocumented)
+type ReversiMatchRequest = operations['reversi___match']['requestBody']['content']['application/json'];
+
+// @public (undocumented)
+type ReversiMatchResponse = operations['reversi___match']['responses']['200']['content']['application/json'];
+
+// @public (undocumented)
+type ReversiShowGameRequest = operations['reversi___show-game']['requestBody']['content']['application/json'];
+
+// @public (undocumented)
+type ReversiShowGameResponse = operations['reversi___show-game']['responses']['200']['content']['application/json'];
+
+// @public (undocumented)
+type ReversiSurrenderRequest = operations['reversi___surrender']['requestBody']['content']['application/json'];
+
+// @public (undocumented)
+export const reversiUpdateKeys: ["map", "bw", "isLlotheo", "canPutEverywhere", "loopedBoard", "timeLimitForEachTurn"];
+
+// @public (undocumented)
+type ReversiVerifyRequest = operations['reversi___verify']['requestBody']['content']['application/json'];
+
+// @public (undocumented)
+type ReversiVerifyResponse = operations['reversi___verify']['responses']['200']['content']['application/json'];
 
 // @public (undocumented)
 type Role = components['schemas']['Role'];
@@ -3698,10 +3356,7 @@ type RoleLite = components['schemas']['RoleLite'];
 type RolePolicies = components['schemas']['RolePolicies'];
 
 // @public (undocumented)
-export const rolePolicies: readonly ["gtlAvailable", "ltlAvailable", "canPublicNote", "mentionLimit", "canInvite", "inviteLimit", "inviteLimitCycle", "inviteExpirationTime", "canManageCustomEmojis", "canManageAvatarDecorations", "canSearchNotes", "canSearchUsers", "canUseTranslator", "canHideAds", "driveCapacityMb", "maxFileSizeMb", "alwaysMarkNsfw", "canUpdateBioMedia", "pinLimit", "antennaLimit", "wordMuteLimit", "webhookLimit", "clipLimit", "noteEachClipsLimit", "userListLimit", "userEachUserListsLimit", "rateLimitFactor", "avatarDecorationLimit", "canImportAntennas", "canImportBlocking", "canImportFollowing", "canImportMuting", "canImportUserLists", "chatAvailability", "uploadableFileTypes", "noteDraftLimit", "scheduledNoteLimit", "watermarkAvailable"];
-
-// @public (undocumented)
-type RolesListRequest = operations['roles___list']['requestBody']['content']['application/json'];
+export const rolePolicies: readonly ["gtlAvailable", "ltlAvailable", "canPublicNote", "mentionLimit", "canInvite", "inviteLimit", "inviteLimitCycle", "inviteExpirationTime", "canManageCustomEmojis", "canManageAvatarDecorations", "canSearchNotes", "canSearchUsers", "canUseTranslator", "canHideAds", "canCreateChannel", "driveCapacityMb", "maxFileSizeMb", "alwaysMarkNsfw", "canUpdateBioMedia", "pinLimit", "antennaLimit", "wordMuteLimit", "webhookLimit", "clipLimit", "noteEachClipsLimit", "userListLimit", "userEachUserListsLimit", "rateLimitFactor", "avatarDecorationLimit", "canImportAntennas", "canImportBlocking", "canImportFollowing", "canImportMuting", "canImportUserLists", "chatAvailability", "uploadableFileTypes", "noteDraftLimit", "scheduledNoteLimit", "watermarkAvailable"];
 
 // @public (undocumented)
 type RolesListResponse = operations['roles___list']['responses']['200']['content']['application/json'];
@@ -3835,7 +3490,7 @@ export class Stream extends EventEmitter<StreamEvents> implements IStream {
         token: string;
     } | null, options?: {
         WebSocket?: Options['WebSocket'];
-        binaryType?: ReconnectingWebSocketInstance['binaryType'];
+        binaryType?: ReconnectingWebSocket['binaryType'];
     });
     // (undocumented)
     close(): void;
@@ -4113,85 +3768,11 @@ type V2AdminEmojiListResponse = operations['v2___admin___emoji___list']['respons
 // @public (undocumented)
 type VerifyEmailRequest = operations['verify-email']['requestBody']['content']['application/json'];
 
-// @public (undocumented)
-type YoruqAnnounceRequest = operations['yoruq___announce']['requestBody']['content']['application/json'];
-
-// @public (undocumented)
-type YoruqAnnounceResponse = operations['yoruq___announce']['responses']['200']['content']['application/json'];
-
-// @public (undocumented)
-type YoruqMuteCreateRequest = operations['yoruq___mute___create']['requestBody']['content']['application/json'];
-
-// @public (undocumented)
-type YoruqMuteDeleteRequest = operations['yoruq___mute___delete']['requestBody']['content']['application/json'];
-
-// @public (undocumented)
-type YoruqMuteListResponse = operations['yoruq___mute___list']['responses']['200']['content']['application/json'];
-
-// @public (undocumented)
-type YoruqQuestionsAnsweredRequest = operations['yoruq___questions___answered']['requestBody']['content']['application/json'];
-
-// @public (undocumented)
-type YoruqQuestionsAnsweredResponse = operations['yoruq___questions___answered']['responses']['200']['content']['application/json'];
-
-// @public (undocumented)
-type YoruqQuestionsAnswerRequest = operations['yoruq___questions___answer']['requestBody']['content']['application/json'];
-
-// @public (undocumented)
-type YoruqQuestionsAnswerResponse = operations['yoruq___questions___answer']['responses']['200']['content']['application/json'];
-
-// @public (undocumented)
-type YoruqQuestionsDeleteRequest = operations['yoruq___questions___delete']['requestBody']['content']['application/json'];
-
-// @public (undocumented)
-type YoruqQuestionsReceivedRequest = operations['yoruq___questions___received']['requestBody']['content']['application/json'];
-
-// @public (undocumented)
-type YoruqQuestionsReceivedResponse = operations['yoruq___questions___received']['responses']['200']['content']['application/json'];
-
-// @public (undocumented)
-type YoruqQuestionsReportRequest = operations['yoruq___questions___report']['requestBody']['content']['application/json'];
-
-// @public (undocumented)
-type YoruqQuestionsReportResponse = operations['yoruq___questions___report']['responses']['200']['content']['application/json'];
-
-// @public (undocumented)
-type YoruqQuestionsSendRequest = operations['yoruq___questions___send']['requestBody']['content']['application/json'];
-
-// @public (undocumented)
-type YoruqQuestionsSendResponse = operations['yoruq___questions___send']['responses']['200']['content']['application/json'];
-
-// @public (undocumented)
-type YoruqQuestionsSentRequest = operations['yoruq___questions___sent']['requestBody']['content']['application/json'];
-
-// @public (undocumented)
-type YoruqQuestionsSentResponse = operations['yoruq___questions___sent']['responses']['200']['content']['application/json'];
-
-// @public (undocumented)
-type YoruqSettingsGenerateKeyRequest = operations['yoruq___settings___generate-key']['requestBody']['content']['application/json'];
-
-// @public (undocumented)
-type YoruqSettingsGenerateKeyResponse = operations['yoruq___settings___generate-key']['responses']['200']['content']['application/json'];
-
-// @public (undocumented)
-type YoruqSettingsGetResponse = operations['yoruq___settings___get']['responses']['200']['content']['application/json'];
-
-// @public (undocumented)
-type YoruqSettingsShowRequest = operations['yoruq___settings___show']['requestBody']['content']['application/json'];
-
-// @public (undocumented)
-type YoruqSettingsShowResponse = operations['yoruq___settings___show']['responses']['200']['content']['application/json'];
-
-// @public (undocumented)
-type YoruqSettingsUpdateRequest = operations['yoruq___settings___update']['requestBody']['content']['application/json'];
-
-// @public (undocumented)
-type YoruqSettingsUpdateResponse = operations['yoruq___settings___update']['responses']['200']['content']['application/json'];
-
 // Warnings were encountered during analysis:
 //
-// src/entities.ts:55:2 - (ae-forgotten-export) The symbol "ModerationLogPayloads" needs to be exported by the entry point index.d.ts
-// src/streaming.ts:57:3 - (ae-forgotten-export) The symbol "ReconnectingWebSocketInstance" needs to be exported by the entry point index.d.ts
+// src/streaming.ts:57:3 - (ae-forgotten-export) The symbol "ReconnectingWebSocket" needs to be exported by the entry point index.d.ts
+// src/streaming.types.ts:226:4 - (ae-forgotten-export) The symbol "ReversiUpdateKey" needs to be exported by the entry point index.d.ts
+// src/streaming.types.ts:241:4 - (ae-forgotten-export) The symbol "ReversiUpdateSettings" needs to be exported by the entry point index.d.ts
 
 // (No @packageDocumentation comment for this package)
 
