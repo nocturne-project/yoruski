@@ -66,6 +66,7 @@ import {
 	MiUsedUsername,
 	MiUser,
 	MiUserIp,
+	MiUserSignupIp,
 	MiUserKeypair,
 	MiUserList,
 	MiUserListFavorite,
@@ -226,6 +227,12 @@ const $userNotePiningsRepository: Provider = {
 const $userIpsRepository: Provider = {
 	provide: DI.userIpsRepository,
 	useFactory: (db: DataSource) => db.getRepository(MiUserIp).extend(miRepository as MiRepository<MiUserIp>),
+	inject: [DI.db],
+};
+
+const $userSignupIpsRepository: Provider = {
+	provide: DI.userSignupIpsRepository,
+	useFactory: (db: DataSource) => db.getRepository(MiUserSignupIp).extend(miRepository as MiRepository<MiUserSignupIp>),
 	inject: [DI.db],
 };
 
@@ -591,6 +598,7 @@ const $yoruqReportedQuestionsRepository: Provider = {
 		$userListMembershipsRepository,
 		$userNotePiningsRepository,
 		$userIpsRepository,
+		$userSignupIpsRepository,
 		$usedUsernamesRepository,
 		$followingsRepository,
 		$followRequestsRepository,
@@ -672,6 +680,7 @@ const $yoruqReportedQuestionsRepository: Provider = {
 		$userListMembershipsRepository,
 		$userNotePiningsRepository,
 		$userIpsRepository,
+		$userSignupIpsRepository,
 		$usedUsernamesRepository,
 		$followingsRepository,
 		$followRequestsRepository,
