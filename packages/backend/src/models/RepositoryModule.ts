@@ -84,6 +84,7 @@ import {
 	MiChatRoomInvitation,
 	MiChatApproval,
 	MiChatSecretSettings,
+	MiChatProfile,
 	YoruqUserSetting,
 	YoruqQuestion,
 	YoruqMutedUser,
@@ -542,6 +543,12 @@ const $chatApprovalsRepository: Provider = {
 	inject: [DI.db],
 };
 
+const $chatProfilesRepository: Provider = {
+	provide: DI.chatProfilesRepository,
+	useFactory: (db: DataSource) => db.getRepository(MiChatProfile).extend(miRepository as MiRepository<MiChatProfile>),
+	inject: [DI.db],
+};
+
 const $chatSecretSettingsRepository: Provider = {
 	provide: DI.chatSecretSettingsRepository,
 	useFactory: (db: DataSource) => db.getRepository(MiChatSecretSettings).extend(miRepository as MiRepository<MiChatSecretSettings>),
@@ -651,6 +658,7 @@ const $yoruqReportedQuestionsRepository: Provider = {
 		$chatRoomInvitationsRepository,
 		$chatApprovalsRepository,
 		$chatSecretSettingsRepository,
+		$chatProfilesRepository,
 		$yoruqUserSettingsRepository,
 		$yoruqQuestionsRepository,
 		$yoruqMutedUsersRepository,
@@ -733,6 +741,7 @@ const $yoruqReportedQuestionsRepository: Provider = {
 		$chatRoomInvitationsRepository,
 		$chatApprovalsRepository,
 		$chatSecretSettingsRepository,
+		$chatProfilesRepository,
 		$yoruqUserSettingsRepository,
 		$yoruqQuestionsRepository,
 		$yoruqMutedUsersRepository,

@@ -90,6 +90,7 @@ export const DI = {
 	chatRoomMembershipsRepository: Symbol('chatRoomMembershipsRepository'),
 	chatRoomInvitationsRepository: Symbol('chatRoomInvitationsRepository'),
 	chatSecretSettingsRepository: Symbol('chatSecretSettingsRepository'),
+	chatProfilesRepository: Symbol('chatProfilesRepository'),
 	noteDraftsRepository: Symbol('noteDraftsRepository'),
 	yoruqUserSettingsRepository: Symbol('yoruqUserSettingsRepository'),
 	yoruqQuestionsRepository: Symbol('yoruqQuestionsRepository'),

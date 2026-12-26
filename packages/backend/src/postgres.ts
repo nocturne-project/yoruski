@@ -86,6 +86,7 @@ import { MiChatRoomMembership } from '@/models/ChatRoomMembership.js';
 import { MiChatRoomInvitation } from '@/models/ChatRoomInvitation.js';
 import { MiChatApproval } from '@/models/ChatApproval.js';
 import { MiChatSecretSettings } from '@/models/ChatSecretSettings.js';
+import { MiChatProfile } from '@/models/ChatProfile.js';
 import { MiSystemAccount } from '@/models/SystemAccount.js';
 // YoruQuestion entities
 import { YoruqUserSetting } from '@/models/YoruqUserSetting.js';
@@ -259,6 +260,7 @@ export const entities = [
 	MiChatRoomInvitation,
 	MiChatApproval,
 	MiChatSecretSettings,
+	MiChatProfile,
 	// YoruQuestion entities
 	YoruqUserSetting,
 	YoruqQuestion,
