@@ -29,6 +29,7 @@ import { prefer } from '@/preferences.js';
 import { updateCurrentAccountPartial } from '@/accounts.js';
 import { unisonReload } from '@/utility/unison-reload.js';
 import { isBirthday } from '@/utility/is-birthday.js';
+import { showChatDesktopNotification } from '@/utility/chat-desktop-notification.js';
 
 export async function mainBoot() {
 	const { isClientUpdated, lastVersion } = await common(async () => {
@@ -347,7 +348,8 @@ export async function mainBoot() {
 				});
 			});
 
-			main.on('newChatMessage', () => {
+			main.on('newChatMessage', message => {
+				showChatDesktopNotification(message);
 				updateCurrentAccountPartial({ hasUnreadChatMessages: true });
 				sound.playMisskeySfx('chatMessage');
 			});
