@@ -9,26 +9,46 @@ SPDX-License-Identifier: AGPL-3.0-only
 	@dragover.stop="onDragover"
 	@drop.stop="onDrop"
 >
-	<textarea
-		ref="textareaEl"
-		v-model="text"
-		:class="[$style.textarea, { [$style.secretMode]: props.isSecretMessageMode }]"
-		:placeholder="props.isSecretMessageMode ? (i18n.ts._chat as any).secretMessage : i18n.ts.inputMessageHere"
-		:readonly="textareaReadOnly"
-		@keydown="onKeydown"
-		@paste="onPaste"
-	></textarea>
-	<footer :class="$style.footer">
-		<div v-if="file" :class="$style.file" @click="file = null">{{ file.name }}</div>
-		<div :class="$style.buttons">
-			<button class="_button" :class="$style.button" @click="chooseFile"><i class="ti ti-photo-plus"></i></button>
-			<button class="_button" :class="$style.button" @click="insertEmoji"><i class="ti ti-mood-happy"></i></button>
-			<button class="_button" :class="[$style.button, $style.send]" :disabled="!canSend || sending" :title="i18n.ts.send" @click="send">
-				<template v-if="!sending"><i class="ti ti-send"></i></template><template v-if="sending"><MkLoading :em="true"/></template>
-			</button>
+	<div v-if="file" :class="$style.file" @click="file = null"><i class="ti ti-paperclip"></i> {{ file.name }} <i class="ti ti-x"></i></div>
+	<div :class="$style.row">
+		<button class="_button" :class="$style.button" :aria-label="panel ? '閉じる' : '追加'" @click="panel = panel ? null : 'plus'"><i :class="panel ? 'ti ti-x' : 'ti ti-plus'"></i></button>
+		<button class="_button" :class="$style.button" aria-label="画像" @click="chooseFile"><i class="ti ti-photo"></i></button>
+		<div :class="[$style.field, { [$style.secretMode]: props.isSecretMessageMode }]">
+			<div :class="$style.input">
+				<!-- 欄の高さを決める見えない写し。文字は見た目の大きさ(15px)で組む -->
+				<div :class="$style.sizer" aria-hidden="true">{{ (typed || placeholder) + '\u200b' }}</div>
+				<textarea
+					ref="textareaEl"
+					v-model="text"
+					rows="1"
+					:class="$style.textarea"
+					:placeholder="placeholder"
+					:readonly="textareaReadOnly"
+					@input="onInput"
+					@keydown="onKeydown"
+					@paste="onPaste"
+					@focus="panel = null"
+				></textarea>
+			</div>
+			<button class="_button" :class="$style.emojiButton" aria-label="絵文字とスタンプ" @click="panel = panel === 'picker' ? null : 'picker'"><i class="ti ti-mood-smile"></i></button>
 		</div>
-	</footer>
-	<input ref="fileEl" style="display: none;" type="file" @change="onChangeFile"/>
+		<!-- mousedown を止めて入力欄のフォーカス(キーボード)を保つ。押せない間のボタンはイベントが起きないので外側で受ける -->
+		<span :class="$style.sendArea" @mousedown.prevent>
+			<button class="_button" :class="[$style.button, $style.send]" :disabled="!canSend || sending" :title="i18n.ts.send" @click="send">
+				<i v-if="!sending" class="ti ti-send"></i><MkLoading v-else :em="true"/>
+			</button>
+		</span>
+	</div>
+	<div v-if="panel === 'plus'" :class="$style.plus">
+		<button v-for="item in plusItems" :key="item.label" class="_button" :class="$style.plusItem" @click="item.action">
+			<span :class="[$style.plusIcon, { [$style.plusWarn]: item.warn }]"><i :class="item.icon"></i></span>
+			<span>{{ item.label }}</span>
+		</button>
+	</div>
+	<XPicker v-else-if="panel === 'picker'" @emoji="insertEmoji" @stamp="emoji => sendSpecial({ kind: 'stamp', emoji })"/>
+	<XTool v-else-if="panel != null" :kind="panel" @close="panel = null" @send="sendSpecial"/>
+	<input ref="fileEl" style="display: none;" type="file" accept="image/*" capture="environment" @change="onChangeFile"/>
+	<input ref="uploadEl" style="display: none;" type="file" @change="onChangeFile"/>
 </div>
 </template>
 
@@ -38,14 +58,15 @@ import * as Misskey from 'misskey-js';
 import { throttle } from 'throttle-debounce';
 //import insertTextAtCursor from 'insert-text-at-cursor';
 import { formatTimeString } from '@/utility/format-time-string.js';
-import { selectFile } from '@/utility/drive.js';
+import { chooseDriveFile, selectFile } from '@/utility/drive.js';
+import XPicker from './XPicker.vue';
+import XTool from './XTool.vue';
 import * as os from '@/os.js';
 import { i18n } from '@/i18n.js';
 import { miLocalStorage } from '@/local-storage.js';
 import { misskeyApi } from '@/utility/misskey-api.js';
 import { prefer } from '@/preferences.js';
 import { Autocomplete } from '@/utility/autocomplete.js';
-import { emojiPicker } from '@/utility/emoji-picker.js';
 import { checkDragDataType, getDragData } from '@/drag-and-drop.js';
 
 const props = defineProps<{
@@ -54,13 +75,26 @@ const props = defineProps<{
 	isSecretMessageMode?: boolean;
 	onTyping?: () => void;
 	onTypingStop?: () => void;
+	onToggleSecret?: () => void;
 }>();
 
 const textareaEl = shallowRef<HTMLTextAreaElement>();
 const fileEl = shallowRef<HTMLInputElement>();
+const uploadEl = shallowRef<HTMLInputElement>();
+const panel = ref<'plus' | 'picker' | 'dice' | 'janken' | 'roulette' | 'poll' | null>(null);
 let cleanupKeyboardDetection: (() => void) | null = null;
+let recheckKeyboard: (() => void) | null = null;
 
 const text = ref<string>('');
+// 変換中は v-model が更新されないので、欄の高さには入力中の値を使う
+const typed = ref('');
+watch(text, v => { typed.value = v; });
+const placeholder = computed(() => props.isSecretMessageMode ? '内緒のメッセージ' : i18n.ts.inputMessageHere);
+
+function onInput() {
+	typed.value = textareaEl.value?.value ?? '';
+}
+
 const file = ref<Misskey.entities.DriveFile | null>(null);
 const sending = ref(false);
 const textareaReadOnly = ref(false);
@@ -219,6 +253,7 @@ function onKeydown(ev: KeyboardEvent) {
 		notifyTyping();
 	}
 
+	if (ev.isComposing || ev.key === 'Process' || ev.keyCode === 229) return;
 	if (ev.key === 'Enter') {
 		if (prefer.s['chat.sendOnEnter']) {
 			if (!(ev.ctrlKey || ev.metaKey || ev.shiftKey)) {
@@ -242,18 +277,44 @@ function chooseFile(ev: PointerEvent) {
 	});
 }
 
-function onChangeFile() {
-	if (fileEl.value == null || fileEl.value.files == null) return;
+function onChangeFile(ev: Event) {
+	const input = ev.target as HTMLInputElement;
+	if (!input.files?.[0]) return;
 
-	if (fileEl.value.files[0]) {
-		os.launchUploader(Array.from(fileEl.value.files), { multiple: false }).then(driveFiles => {
-			file.value = driveFiles[0];
-		});
+	os.launchUploader(Array.from(input.files), { multiple: false }).then(driveFiles => {
+		file.value = driveFiles[0];
+	});
+	input.value = '';
+}
+
+const plusItems = computed(() => [
+	{ label: 'ファイルをアップロード', icon: 'ti ti-upload', warn: false, action: () => { panel.value = null; uploadEl.value?.click(); } },
+	{ label: 'ドライブから選ぶ', icon: 'ti ti-cloud', warn: false, action: () => { panel.value = null; chooseDriveFile({ multiple: false }).then(files => { file.value = files[0]; }); } },
+	{ label: 'カメラで撮る', icon: 'ti ti-camera', warn: false, action: () => { panel.value = null; fileEl.value?.click(); } },
+	{ label: props.isSecretMessageMode ? '内緒の会話をやめる' : '内緒の会話', icon: 'ti ti-eye-off', warn: true, action: () => { panel.value = null; props.onToggleSecret?.(); } },
+	{ label: 'サイコロ', icon: 'ti ti-dice-5', warn: false, action: () => { panel.value = 'dice'; } },
+	{ label: 'じゃんけん', icon: 'ti ti-hand-stop', warn: false, action: () => { panel.value = 'janken'; } },
+	{ label: 'ルーレット', icon: 'ti ti-wheel', warn: false, action: () => { panel.value = 'roulette'; } },
+	{ label: 'アンケート', icon: 'ti ti-chart-bar', warn: false, action: () => { panel.value = 'poll'; } },
+]);
+
+async function sendSpecial(params: Record<string, unknown>) {
+	if (sending.value) return;
+	sending.value = true;
+	try {
+		await os.apiWithErrorDialog('chat/messages/send-special' as any, {
+			...params,
+			...(props.user ? { toUserId: props.user.id } : { toRoomId: props.room!.id }),
+		} as any);
+		panel.value = null;
+	} finally {
+		sending.value = false;
+		recheckKeyboard?.();
 	}
 }
 
 function send() {
-	if (!canSend.value) return;
+	if (!canSend.value || sending.value) return;
 
 	forceNotifyTypingStop();
 
@@ -322,33 +383,11 @@ function focus() {
 	}
 }
 
-async function insertEmoji(ev: MouseEvent) {
-	textareaReadOnly.value = true;
-	const target = ev.currentTarget ?? ev.target;
-	if (target == null) return;
-
-	// emojiPickerはダイアログが閉じずにtextareaとやりとりするので、
-	// focustrapをかけているとinsertTextAtCursorが効かない
-	// そのため、投稿フォームのテキストに直接注入する
-	// See: https://github.com/misskey-dev/misskey/pull/14282
-	//      https://github.com/misskey-dev/misskey/issues/14274
-
-	let pos = textareaEl.value?.selectionStart ?? 0;
-	let posEnd = textareaEl.value?.selectionEnd ?? text.value.length;
-	emojiPicker.show(
-		target as HTMLElement,
-		emoji => {
-			const textBefore = text.value.substring(0, pos);
-			const textAfter = text.value.substring(posEnd);
-			text.value = textBefore + emoji + textAfter;
-			pos += emoji.length;
-			posEnd += emoji.length;
-		},
-		() => {
-			textareaReadOnly.value = false;
-			nextTick(() => focus());
-		},
-	);
+function insertEmoji(emoji: string) {
+	const pos = textareaEl.value?.selectionStart ?? text.value.length;
+	const posEnd = textareaEl.value?.selectionEnd ?? text.value.length;
+	text.value = text.value.substring(0, pos) + emoji + text.value.substring(posEnd);
+	nextTick(() => textareaEl.value?.setSelectionRange(pos + emoji.length, pos + emoji.length));
 }
 
 onMounted(() => {
@@ -367,23 +406,82 @@ onMounted(() => {
 	// visualViewportでキーボード高さを検出し、CSS変数とクラスでレイアウトを調整する
 	const vv = window.visualViewport;
 	if (vv) {
-		const onVvResize = () => {
+		const root = window.document.documentElement;
+		// 他社製のキーボードや PWA では寸法の判定が効かないことがある。タッチの端末は、入力欄のフォーカス中を基本に隠す
+		const touch = window.matchMedia('(pointer: coarse)').matches;
+		let fullHeight = 0; // 入力していないときの見えている高さ(画面全体が縮むキーボードの判定に使う)
+		let shrunk = false; // このフォーカス中に、縮んだのを一度でも見たか
+		const close = () => {
+			if (!root.classList.contains('keyboard-open')) return;
+			root.classList.remove('keyboard-open');
+			root.style.removeProperty('--visible-height');
+			window.scrollTo(0, 0); // キーボードに押し上げられた分を戻す
+		};
+		const isTyping = () => {
+			const el = window.document.activeElement;
+			return el instanceof HTMLElement && (el.isContentEditable || el.matches('textarea, input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="button"], [type="submit"], [type="color"])'));
+		};
+		const sync = () => {
 			// iOS: innerHeightはlayout viewport(キーボードで変わらない)
 			// vv.heightはvisual viewport(キーボードで縮む)
-			const kbHeight = window.innerHeight - vv.height - vv.offsetTop;
-			if (kbHeight > 100) {
-				window.document.documentElement.classList.add('keyboard-open');
-				window.document.documentElement.style.setProperty('--keyboard-height', `${kbHeight}px`);
+			// 出ているかは高さの縮みだけで見る。iOS は見える範囲を下へずらす(offsetTop が増える)ことがあり、
+			// 引いて判定すると外れて、下のバーと余白が補助バーの上に出る。補助バーだけ(約 50px)も出ている扱い
+			const height = vv.height * vv.scale;
+			// 画面は、見えている範囲の下端までにする。innerHeight からの引き算にしない
+			// (innerHeight も一緒に縮むキーボードだと、引く量が 0 になって入力欄が隠れる)
+			const visibleBottom = vv.offsetTop + vv.height;
+			// iOS は閉じたときに resize が来ない・vv が古いままのことがある。入力中でなければキーボードは出ていない
+			const typing = isTyping();
+			if (!typing) {
+				fullHeight = height;
+				shrunk = false;
+			}
+			const open = typing && Math.max(window.innerHeight, fullHeight) - height > 40;
+			if (open) shrunk = true;
+			// 縮んだあとに戻ったら、フォーカスを残してキーボードだけ閉じたとみなす
+			const dismissed = typing && shrunk && !open;
+			root.classList.toggle('keyboard-dismissed', dismissed);
+			if (open || (typing && touch && !dismissed)) {
+				root.classList.add('keyboard-open');
+				root.style.setProperty('--visible-height', `${visibleBottom}px`);
 			} else {
-				window.document.documentElement.classList.remove('keyboard-open');
-				window.document.documentElement.style.removeProperty('--keyboard-height');
+				close();
 			}
 		};
-		vv.addEventListener('resize', onVvResize);
+		// 切り替わりの途中は値が古いので、間を置いて確かめ直す。
+		// すぐには戻さない(押している最中の部品が動いて、押せなくなる)
+		let timers: number[] = [];
+		const recheck = () => {
+			timers.forEach(id => window.clearTimeout(id));
+			timers = [100, 400, 1000].map(ms => window.setTimeout(sync, ms));
+		};
+		// キーボードや補助バーの高さは遅れて変わり、通知が来ないことがある。入力中は測り続ける
+		// (入力していないときは何もしない。閉じる側は上の確かめ直しに任せる)
+		const watcher = window.setInterval(() => {
+			if (isTyping()) sync();
+		}, 250);
+		const onVvChange = () => {
+			sync();
+			recheck();
+		};
+		const targets: [EventTarget, string[], () => void][] = [
+			[vv, ['resize', 'scroll'], onVvChange],
+			[window.document, ['focusin', 'focusout', 'visibilitychange'], recheck],
+			[window, ['pageshow', 'focus', 'resize', 'orientationchange', 'popstate'], recheck],
+		];
+		for (const [target, types, fn] of targets) {
+			for (const type of types) target.addEventListener(type, fn);
+		}
+		recheckKeyboard = recheck;
+		recheck();
 		cleanupKeyboardDetection = () => {
-			vv.removeEventListener('resize', onVvResize);
-			window.document.documentElement.classList.remove('keyboard-open');
-			window.document.documentElement.style.removeProperty('--keyboard-height');
+			for (const [target, types, fn] of targets) {
+				for (const type of types) target.removeEventListener(type, fn);
+			}
+			timers.forEach(id => window.clearTimeout(id));
+			window.clearInterval(watcher);
+			close();
+			root.classList.remove('keyboard-dismissed');
 		};
 	}
 });
@@ -404,75 +502,145 @@ onBeforeUnmount(() => {
 
 <style lang="scss" module>
 // スクロールコンテナ外に配置されるため、sticky不要
-// モバイルナビバーと同じnavBgで確実に不透明背景を表示する
 .root {
 	position: relative;
 	background: var(--MI_THEME-navBg);
-}
-
-.textarea {
-	cursor: auto;
-	display: block;
-	width: 100%;
-	min-width: 100%;
-	max-width: 100%;
-	min-height: 80px;
-	margin: 0;
-	padding: 16px 16px 0 16px;
-	resize: none;
-	font-size: 1em;
-	font-family: inherit;
-	outline: none;
-	border: none;
-	border-radius: 0;
-	box-shadow: none;
-	box-sizing: border-box;
-	// backdrop-filterを使わない不透明背景（iOS Safari対応）
-	background: var(--MI_THEME-navBg);
 	color: var(--MI_THEME-navFg);
-	field-sizing: content;
-
-	&.secretMode {
-		// borderはサブピクセルで左辺が1px欠けることがあるため、box-shadowで代替
-		box-shadow: inset 0 0 0 2px rgba(255, 165, 0, 0.3);
-		background: linear-gradient(135deg, rgba(255, 165, 0, 0.05) 0%, rgba(255, 200, 50, 0.05) 100%);
-	}
+	border-top: solid 0.5px var(--MI_THEME-divider);
 }
 
-// スクロールコンテナ外配置のためsticky不要
-.footer {
-	background: var(--MI_THEME-navBg);
-}
-
-.file {
-	padding: 8px;
-	cursor: pointer;
-}
-
-.secretIndicator {
+.row {
 	display: flex;
-	align-items: center;
-	gap: 6px;
-	padding: 8px;
-	color: var(--MI_THEME-warn);
-	font-size: 0.9em;
-	font-weight: 500;
-}
-
-.buttons {
-	display: flex;
+	align-items: flex-end;
+	gap: 2px;
+	padding: 8px 4px;
 }
 
 .button {
-	height: 50px;
-	aspect-ratio: 1;
+	flex: none;
+	width: 44px;
+	height: 44px;
+	font-size: 18px;
+	-webkit-user-select: none;
+	user-select: none;
+	-webkit-touch-callout: none;
+}
 
-	&:hover {
-		color: var(--MI_THEME-accent);
+.sendArea {
+	display: flex;
+	flex: none;
+}
+
+.send {
+	color: var(--MI_THEME-accent);
+
+	&:disabled {
+		opacity: 0.4;
+		pointer-events: none;
 	}
 }
-.send {
-	margin-left: auto;
-	color: var(--MI_THEME-accent);
+
+.field {
+	display: flex;
+	flex: 1;
+	align-items: flex-end;
+	min-width: 0;
+	min-height: 44px;
+	box-sizing: border-box;
+	border: solid 1px var(--MI_THEME-divider);
+	border-radius: 22px;
+	background: var(--MI_THEME-buttonBg);
+}
+
+.secretMode {
+	border-color: var(--MI_THEME-warn);
+}
+
+// 文字の見た目は吹き出しと同じ 15px。欄の font-size は 16px のまま(16px 未満は iOS がフォーカスで拡大する)にして、
+// 大きく組んでから scale で縮める
+.input {
+	--scale: 0.9375; // 15 / 16
+	position: relative;
+	flex: 1;
+	min-width: 0;
+}
+
+.sizer {
+	visibility: hidden;
+	box-sizing: border-box;
+	max-height: 140px;
+	overflow: hidden;
+	padding: 10px 0 10px 14px;
+	font-size: 15px;
+	line-height: 22px;
+	white-space: pre-wrap;
+	overflow-wrap: break-word;
+}
+
+.textarea {
+	position: absolute;
+	top: 0;
+	left: 0;
+	box-sizing: border-box;
+	width: calc(100% / var(--scale));
+	height: calc(100% / var(--scale));
+	transform: scale(var(--scale));
+	transform-origin: 0 0;
+	margin: 0;
+	padding: calc(10px / var(--scale)) 0 calc(10px / var(--scale)) calc(14px / var(--scale));
+	border: none;
+	outline: none;
+	resize: none;
+	background: transparent;
+	color: var(--MI_THEME-fg);
+	font-family: inherit;
+	font-size: 16px;
+	line-height: calc(22px / var(--scale));
+	overflow-wrap: break-word;
+}
+
+.emojiButton {
+	flex: none;
+	width: 44px;
+	height: 42px;
+	font-size: 18px;
+}
+
+.file {
+	padding: 8px 14px 0;
+	cursor: pointer;
+}
+
+.plus {
+	display: grid;
+	grid-template-columns: repeat(4, 1fr);
+	gap: 14px 4px;
+	padding: 8px 6px 16px;
+}
+
+.plusItem {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 6px;
+	font-size: 11px;
+	-webkit-user-select: none;
+	user-select: none;
+	-webkit-touch-callout: none;
+}
+
+.plusIcon {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 52px;
+	height: 52px;
+	border-radius: 100%;
+	background: var(--MI_THEME-buttonBg);
+	font-size: 22px;
+}
+
+.plusWarn {
+	color: var(--MI_THEME-warn);
 }
 </style>

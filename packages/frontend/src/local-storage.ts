@@ -28,6 +28,8 @@ export type Keys = (
 	'themeCachedVersion' |
 	'customCss' |
 	'chatMessageDrafts' |
+	'chatRecentStamps' |
+	'chatPickerTab' |
 	'scratchpad' |
 	'debug' |
 	'preferences' |

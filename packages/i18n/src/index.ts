@@ -8,7 +8,7 @@
  */
 
 import * as fs from 'node:fs';
-import * as yaml from 'js-yaml';
+import { load as loadYaml } from 'js-yaml';
 import { languages, primaries } from './const.js';
 import type { Locale } from './autogen/locale.js';
 import type { ILocale, ParameterizedString } from './types.js';
@@ -62,7 +62,7 @@ function build(): Record<Language, Locale> {
 	// https://github.com/misskey-dev/misskey/pull/14057#issuecomment-2192833785
 	const metaUrl = import.meta.url;
 	const locales = languages.reduce<Locales>((a, lang) => {
-		a[lang] = (yaml.load(clean(fs.readFileSync(new URL(`./locales/${lang}.yml`, metaUrl), 'utf-8'))) ?? {}) as ILocale;
+		a[lang] = (loadYaml(clean(fs.readFileSync(new URL(`./locales/${lang}.yml`, metaUrl), 'utf-8'))) ?? {}) as ILocale;
 		return a;
 	}, {} as Locales);
 
@@ -76,14 +76,14 @@ function build(): Record<Language, Locale> {
 			case 'ja-JP':
 				a[key] = v as Locale;
 				break;
-			case 'ja-KS':
 			case 'en-US':
 				a[key] = merge<Locale>(locales['ja-JP'] as Locale, v);
 				break;
 			default: {
 				const primaryLang = lang as PrimaryLang;
 				const primaryKey = (lang in primaries ? `${lang}-${primaries[primaryLang]}` : undefined) as Language | undefined;
-				a[key] = merge<Locale>(
+				// よるすきー: ja-JP/en-US のみのため default には到達しないが、本家との差分を小さく保つため残す
+				(a as Record<string, Locale>)[key] = merge<Locale>(
 					locales['ja-JP'] as Locale,
 					locales['en-US'],
 					primaryKey ? locales[primaryKey] : {},

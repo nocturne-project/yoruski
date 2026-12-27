@@ -48,8 +48,11 @@ SPDX-License-Identifier: AGPL-3.0-only
 				<MkNote v-else :class="$style.note" :note="note" :withHardMute="true" :data-scroll-anchor="note.id" :data-note-wrapper="note.id"/>
 			</template>
 		</component>
-		<button v-show="paginator.canFetchOlder.value" key="_more_" v-appear="prefer.s.enableInfiniteScroll ? paginator.fetchOlder : null" :disabled="paginator.fetchingOlder.value" class="_button" :class="$style.more" @click="paginator.fetchOlder">
-			<div v-if="!paginator.fetchingOlder.value">{{ i18n.ts.loadMore }}</div>
+		<button v-show="paginator.canFetchOlder.value" key="_more_" v-appear="prefer.s.enableInfiniteScroll && !paginator.fetchOlderError.value ? paginator.fetchOlder : null" :disabled="paginator.fetchingOlder.value" class="_button" :class="[$style.more, { [$style.moreError]: paginator.fetchOlderError.value }]" @click="paginator.fetchOlder">
+			<template v-if="!paginator.fetchingOlder.value">
+				<div v-if="paginator.fetchOlderError.value">{{ i18n.ts.somethingHappened }} - {{ i18n.ts.retry }}</div>
+				<div v-else>{{ i18n.ts.loadMore }}</div>
+			</template>
 			<MkLoading v-else :inline="true"/>
 		</button>
 	</div>
@@ -75,6 +78,7 @@ import { store } from '@/store.js';
 import MkNote from '@/components/MkNote.vue';
 import MkButton from '@/components/MkButton.vue';
 import { i18n } from '@/i18n.js';
+import { DI } from '@/di.js';
 import { globalEvents, useGlobalEvent } from '@/events.js';
 import { isSeparatorNeeded, getSeparatorInfo } from '@/utility/timeline-date-separate.js';
 import { Paginator } from '@/utility/paginator.js';
@@ -101,7 +105,7 @@ const props = withDefaults(defineProps<{
 
 provide('inTimeline', true);
 provide('tl_withSensitive', computed(() => props.withSensitive));
-provide('inChannel', computed(() => props.src === 'channel'));
+provide(DI.inChannel, computed(() => props.src === 'channel' ? props.channel ?? null : null));
 
 
 let paginator: IPaginator<Misskey.entities.Note>;
@@ -553,6 +557,10 @@ defineExpose({
 	box-sizing: border-box;
 	padding: 16px;
 	background: var(--MI_THEME-panel);
+}
+
+.moreError {
+	color: var(--MI_THEME-error);
 }
 
 </style>

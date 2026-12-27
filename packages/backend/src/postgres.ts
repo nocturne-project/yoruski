@@ -61,6 +61,7 @@ import { MiSwSubscription } from '@/models/SwSubscription.js';
 import { MiUsedUsername } from '@/models/UsedUsername.js';
 import { MiUser } from '@/models/User.js';
 import { MiUserIp } from '@/models/UserIp.js';
+import { MiUserSignupIp } from '@/models/UserSignupIp.js';
 import { MiUserKeypair } from '@/models/UserKeypair.js';
 import { MiUserList } from '@/models/UserList.js';
 import { MiUserListFavorite } from '@/models/UserListFavorite.js';
@@ -85,6 +86,7 @@ import { MiChatRoomMembership } from '@/models/ChatRoomMembership.js';
 import { MiChatRoomInvitation } from '@/models/ChatRoomInvitation.js';
 import { MiChatApproval } from '@/models/ChatApproval.js';
 import { MiChatSecretSettings } from '@/models/ChatSecretSettings.js';
+import { MiChatProfile } from '@/models/ChatProfile.js';
 import { MiSystemAccount } from '@/models/SystemAccount.js';
 // YoruQuestion entities
 import { YoruqUserSetting } from '@/models/YoruqUserSetting.js';
@@ -245,6 +247,7 @@ export const entities = [
 	MiWebhook,
 	MiSystemWebhook,
 	MiUserIp,
+	MiUserSignupIp,
 	MiRetentionAggregation,
 	MiRole,
 	MiRoleAssignment,
@@ -257,6 +260,7 @@ export const entities = [
 	MiChatRoomInvitation,
 	MiChatApproval,
 	MiChatSecretSettings,
+	MiChatProfile,
 	// YoruQuestion entities
 	YoruqUserSetting,
 	YoruqQuestion,
@@ -280,13 +284,17 @@ export function createPostgresDataSource(config: Config) {
 			// よるすきー: 全Promiseを必ず終わらせるためのタイムアウト設定
 			// fire-and-forgetされたDB操作Promiseが永遠にresolve/rejectされないと
 			// メモリに溜まってpopAsyncContextのCPU 100%スピンを引き起こす
-			query_timeout: 1000 * 30,           // クエリ全体30秒タイムアウト
+			query_timeout: 1000 * 30, // クエリ全体30秒タイムアウト
 			connectionTimeoutMillis: 1000 * 10, // 接続確立10秒タイムアウト
-			idleTimeoutMillis: 1000 * 60 * 10,  // アイドル接続10分でクローズ
-			keepAlive: true,                    // TCP keep-alive有効
+			idleTimeoutMillis: 1000 * 60 * 10, // アイドル接続10分でクローズ
+			keepAlive: true, // TCP keep-alive有効
 			keepAliveInitialDelayMillis: 1000 * 60, // 60秒後にkeep-alive開始
-			max: 10,                             // プールサイズ明示
+			max: 10, // プールサイズ明示
 			...config.db.extra,
+		},
+		invalidWhereValuesBehavior: {
+			null: 'ignore',
+			undefined: 'ignore',
 		},
 		...(config.dbReplications ? {
 			replication: {
@@ -311,12 +319,8 @@ export function createPostgresDataSource(config: Config) {
 		cache: !config.db.disableCache && process.env.NODE_ENV !== 'test' ? { // dbをcloseしても何故かredisのコネクションが内部的に残り続けるようで、テストの際に支障が出るため無効にする(キャッシュも含めてテストしたいため本当は有効にしたいが...)
 			type: 'ioredis',
 			options: {
-				host: config.redis.host,
-				port: config.redis.port,
-				family: config.redis.family ?? 0,
-				password: config.redis.pass,
+				...config.redis,
 				keyPrefix: `${config.redis.prefix}:query:`,
-				db: config.redis.db ?? 0,
 			},
 		} : false,
 		logging: log,

@@ -14,6 +14,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 			<div>
 				<XReloadSuggestion v-if="shouldSuggestReload"/>
 				<XPreferenceRestore v-if="shouldSuggestRestoreBackup"/>
+				<XThemePreviewing v-if="isThemePreviewMode"/>
 				<XAnnouncements v-if="$i"/>
 				<XStatusBars :class="$style.statusbars"/>
 			</div>
@@ -40,8 +41,10 @@ import type { PageMetadata } from '@/page.js';
 import XMobileFooterMenu from '@/ui/_common_/mobile-footer-menu.vue';
 import XPreferenceRestore from '@/ui/_common_/PreferenceRestore.vue';
 import XReloadSuggestion from '@/ui/_common_/ReloadSuggestion.vue';
+import XThemePreviewing from '@/ui/_common_/ThemePreviewing.vue';
 import XTitlebar from '@/ui/_common_/titlebar.vue';
 import XSidebar from '@/ui/_common_/navbar.vue';
+import { isPreviewMode as isThemePreviewMode } from '@/theme.js';
 import * as os from '@/os.js';
 import { i18n } from '@/i18n.js';
 import { $i } from '@/i.js';
@@ -134,9 +137,9 @@ $widgets-hide-threshold: 1090px;
 }
 
 // iOS Safari: キーボード表示中は100dvhがキーボード裏まで含むため
-// キーボード高さ分を差し引いてレイアウトをvisual viewport内に収める
+// 見えている範囲の下端(room.form.vue が測る)までにして、レイアウトをvisual viewport内に収める
 :global(html.keyboard-open) .root {
-	height: calc(100dvh - var(--keyboard-height, 0px));
+	height: min(100dvh, var(--visible-height, 100dvh));
 }
 
 .nonTitlebarArea {

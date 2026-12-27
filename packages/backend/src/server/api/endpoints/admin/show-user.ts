@@ -4,7 +4,7 @@
  */
 
 import { Inject, Injectable } from '@nestjs/common';
-import type { UsersRepository, SigninsRepository, UserProfilesRepository } from '@/models/_.js';
+import type { UsersRepository, SigninsRepository, UserProfilesRepository, UserSignupIpsRepository } from '@/models/_.js';
 import { Endpoint } from '@/server/api/endpoint-base.js';
 import { DI } from '@/di-symbols.js';
 import { RoleService } from '@/core/RoleService.js';
@@ -142,6 +142,10 @@ export const meta = {
 				type: 'string',
 				optional: false, nullable: true,
 			},
+			signupIp: {
+				type: 'string',
+				optional: false, nullable: true,
+			},
 			signins: {
 				type: 'array',
 				optional: false, nullable: false,
@@ -207,6 +211,9 @@ export default class extends Endpoint<typeof meta, typeof paramDef> { // eslint-
 		@Inject(DI.signinsRepository)
 		private signinsRepository: SigninsRepository,
 
+		@Inject(DI.userSignupIpsRepository)
+		private userSignupIpsRepository: UserSignupIpsRepository,
+
 		private roleService: RoleService,
 		private roleEntityService: RoleEntityService,
 		private idService: IdService,
@@ -225,11 +232,14 @@ export default class extends Endpoint<typeof meta, typeof paramDef> { // eslint-
 			const isSilenced = !(await this.roleService.getUserPolicies(user.id)).canPublicNote;
 
 			const _me = await this.usersRepository.findOneByOrFail({ id: me.id });
-			if (!await this.roleService.isAdministrator(_me) && await this.roleService.isAdministrator(user)) {
+			const isMeAdmin = await this.roleService.isAdministrator(_me);
+			if (!isMeAdmin && await this.roleService.isAdministrator(user)) {
 				throw new Error('cannot show info of admin');
 			}
 
 			const signins = await this.signinsRepository.findBy({ userId: user.id });
+			// IP は admin/get-user-ips と同じく管理者だけに返す(このエンドポイント自体はモデレーターも使える)
+			const signupIp = isMeAdmin ? await this.userSignupIpsRepository.findOneBy({ userId: user.id }) : null;
 
 			const roleAssigns = await this.roleService.getUserAssigns(user.id);
 			const roles = await this.roleService.getUserRoles(user.id);
@@ -256,6 +266,7 @@ export default class extends Endpoint<typeof meta, typeof paramDef> { // eslint-
 				lastActiveDate: user.lastActiveDate ? user.lastActiveDate.toISOString() : null,
 				moderationNote: profile.moderationNote ?? '',
 				suspendedReason: profile.suspendedReason,
+				signupIp: signupIp?.ip ?? null,
 				signins,
 				policies: await this.roleService.getUserPolicies(user.id),
 				roles: await this.roleEntityService.packMany(roles, me),

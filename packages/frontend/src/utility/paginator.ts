@@ -45,6 +45,7 @@ export interface IPaginator<T = unknown, _T = T & MisskeyEntity> {
 	fetchingNewer: Ref<boolean>;
 	canFetchOlder: Ref<boolean>;
 	canFetchNewer: Ref<boolean>;
+	fetchOlderError: Ref<boolean>;
 	canSearch: boolean;
 	error: Ref<boolean>;
 	computedParams: ComputedRef<Misskey.Endpoints[PaginatorCompatibleEndpointPaths]['req'] | null | undefined> | null;
@@ -86,6 +87,11 @@ export class Paginator<
 	public fetchingNewer = ref(false);
 	public canFetchOlder = ref(false);
 	public canFetchNewer = ref(false);
+	// fetchOlder()が通信エラー等で失敗したかどうか。v-appear(IntersectionObserver)は
+	// 表示状態が変化した時にしか発火しないため、失敗を無視して黙ってcanFetchOlderをtrueの
+	// ままにしておくと、要素が画面内に留まり続ける限り再試行が一切発生しなくなる
+	// （スクロールしても読み込まれないように見える）。この状態を明示してUI側で再試行できるようにする
+	public fetchOlderError = ref(false);
 	public canSearch = false;
 	public error = ref(false);
 	private endpoint: Endpoint;
@@ -107,6 +113,10 @@ export class Paginator<
 	private canFetchDetection: 'safe' | 'limit' | null = null;
 	private aheadQueue: T[] = [];
 	private useShallowRef: SRef;
+
+	// init()の世代カウンタ。reload()等でinit()が多重に走った場合、
+	// 古い世代のレスポンスを破棄して同じページが重複して表示されるのを防ぐ
+	private initSeq = 0;
 
 	// 配列内の要素をどのような順序で並べるか
 	// newest: 新しいものが先頭 (default)
@@ -191,10 +201,14 @@ export class Paginator<
 	}
 
 	public async init(): Promise<void> {
+		// 世代を進める。以降、この世代より古いinit()/fetchOlder()のレスポンスは破棄される
+		const seq = ++this.initSeq;
+
 		this.items.value = [];
 		this.aheadQueue = [];
 		this.queuedAheadItemsCount.value = 0;
 		this.fetching.value = true;
+		this.fetchOlderError.value = false;
 
 		// NOTE: E['req']はmisskey-jsのビルド状態によってunknownになりうるためas Record<string, unknown>でスプレッドエラーを回避
 		const params = typeof this.params === 'function' ? (this.params as () => E['req'])() : this.params;
@@ -218,12 +232,16 @@ export class Paginator<
 		} as E['req'];
 
 		const apiRes = (await misskeyApi(this.endpoint, data as any).catch(_ => {
-			this.error.value = true;
-			this.fetching.value = false;
+			// 新しいinit()が走っている場合は状態を触らない（新しい世代側に任せる）
+			if (seq === this.initSeq) {
+				this.error.value = true;
+				this.fetching.value = false;
+			}
 			return null;
 		})) as T[] | null;
 
-		if (apiRes == null) {
+		// 古い世代のレスポンスは破棄（init()多重実行時に同じページが重複追加されるのを防ぐ）
+		if (apiRes == null || seq !== this.initSeq) {
 			return;
 		}
 
@@ -263,7 +281,10 @@ export class Paginator<
 
 	public async fetchOlder(): Promise<void> {
 		if (!this.canFetchOlder.value || this.fetching.value || this.fetchingOlder.value || this.items.value.length === 0) return;
+		// リクエスト時点の世代を記録。途中でinit()が走ったらレスポンスを破棄する
+		const seq = this.initSeq;
 		this.fetchingOlder.value = true;
+		this.fetchOlderError.value = false;
 
 		const olderParams = typeof this.params === 'function' ? (this.params as () => E['req'])() : this.params;
 		const data = {
@@ -284,7 +305,16 @@ export class Paginator<
 
 		this.fetchingOlder.value = false;
 
+		// リクエスト中にinit()が走った場合は古いTLに対する結果なので破棄
+		if (seq !== this.initSeq) {
+			return;
+		}
+
 		if (apiRes == null) {
+			// 通信失敗時、v-appear(IntersectionObserver)は表示状態が変化しない限り
+			// 再発火しないため、無言のままだと「一番下までスクロールしても読み込まれない」
+			// ように見えてしまう。エラー状態を明示してUI側で再試行できるようにする
+			this.fetchOlderError.value = true;
 			return;
 		}
 
@@ -384,7 +414,11 @@ export class Paginator<
 
 	public pushItems(oldItems: T[]): void {
 		if (oldItems.length === 0) return; // これやらないと余計なre-renderが走る
-		this.items.value.push(...oldItems);
+		// init()の多重実行やリロード競合で既存アイテムと同じIDが渡された場合に
+		// 同じページが重複して表示されるのを防ぐため、既存IDと重複するものは追加しない
+		const newItems = oldItems.filter(x => !this.items.value.some(y => y.id === x.id));
+		if (newItems.length === 0) return;
+		this.items.value.push(...newItems);
 		if (this.useShallowRef) triggerRef(this.items);
 	}
 

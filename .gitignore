@@ -23,9 +23,8 @@ packages/sw/.yarn/cache
 # pnpm
 .pnpm-store
 
-# Cypress
-cypress/screenshots
-cypress/videos
+# Playwright
+packages/frontend/test/e2e/artifacts
 
 # Coverage
 coverage
@@ -35,9 +34,9 @@ coverage
 !/.config/example.yml
 !/.config/docker_example.yml
 !/.config/docker_example.env
-!/.config/cypress-devcontainer.yml
+!/.config/playwright-devcontainer.yml
 docker-compose.yml
-./compose.yml
+/compose.yml
 .devcontainer/compose.yml
 !/.devcontainer/compose.yml
 
@@ -86,7 +85,6 @@ vite.config.local-dev.ts.timestamp-*
 
 # VSCode addon
 .favorites.json
-AGENTS.md
 assets/roles/role_ban_icon_credit.png
 assets/roles/role_ban_icon_mudantensai.png
 assets/roles/role_ban_icon_sample_neki.png
@@ -106,19 +104,9 @@ assets/roles/role_suisougakubu.png
 assets/roles/role_utamita_haisinsya.png
 assets/roles/role_yakousei.png
 
-# factory
-.factory
-/specs
-
-# openspec
-/openspec
-/.specify
-scripts/deploy.sh
-*.bak
-
-# Claude workspace
-/claude
-.claude
+# よるすきー: ローカル作業ファイル（Claude 系・自作ファイルは .git/info/exclude で除外する）
 /bin
 compose.yml
-CLAUDE.md
+
+# Affinity
+*.af~lock~

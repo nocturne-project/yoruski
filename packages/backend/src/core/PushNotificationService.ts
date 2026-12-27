@@ -13,6 +13,7 @@ import { getNoteSummary } from '@/misc/get-note-summary.js';
 import type { MiMeta, MiSwSubscription, SwSubscriptionsRepository } from '@/models/_.js';
 import { bindThis } from '@/decorators.js';
 import { RedisKVCache } from '@/misc/cache.js';
+import { HttpRequestService } from '@/core/HttpRequestService.js';
 
 // Defined also packages/sw/types.ts#L13
 type PushNotificationsTypes = {
@@ -22,8 +23,26 @@ type PushNotificationsTypes = {
 };
 
 // Reduce length because push message servers have character limits
-function truncateBody<T extends keyof PushNotificationsTypes>(type: T, body: PushNotificationsTypes[T]): PushNotificationsTypes[T] {
+export function truncateBody<T extends keyof PushNotificationsTypes>(type: T, body: PushNotificationsTypes[T]): PushNotificationsTypes[T] {
 	if (typeof body !== 'object') return body;
+
+	// チャットは通知に使う項目だけにする(プッシュの送信には約 4KB の上限がある)。
+	// 内緒の会話は、中身をプッシュ通知のサーバーに渡さない。
+	if (type === 'newChatMessage') {
+		const m = body as unknown as Packed<'ChatMessage'>;
+		const secret = (m.meta as { secret?: boolean } | null | undefined)?.secret === true;
+		return {
+			id: m.id,
+			fromUserId: m.fromUserId,
+			toUserId: m.toUserId,
+			toRoomId: m.toRoomId,
+			fromUser: { id: m.fromUser.id, name: m.fromUser.name, username: m.fromUser.username, avatarUrl: m.fromUser.avatarUrl },
+			toRoom: m.toRoom ? { name: m.toRoom.name } : undefined,
+			text: secret || m.text == null ? null : Array.from(m.text).slice(0, 200).join(''),
+			file: !secret && m.file ? {} : null,
+			meta: secret ? { secret: true } : {},
+		} as unknown as PushNotificationsTypes[T];
+	}
 
 	return {
 		...body,
@@ -58,6 +77,8 @@ export class PushNotificationService implements OnApplicationShutdown {
 
 		@Inject(DI.swSubscriptionsRepository)
 		private swSubscriptionsRepository: SwSubscriptionsRepository,
+
+		private httpRequestService: HttpRequestService,
 	) {
 		this.subscriptionsCache = new RedisKVCache<MiSwSubscription[]>(this.redisClient, 'userSwSubscriptions', {
 			lifetime: 1000 * 60 * 60 * 1, // 1h
@@ -66,6 +87,21 @@ export class PushNotificationService implements OnApplicationShutdown {
 			toRedisConverter: (value) => JSON.stringify(value),
 			fromRedisConverter: (value) => JSON.parse(value),
 		});
+	}
+
+	@bindThis
+	public isValidEndpoint(endpoint: string): boolean {
+		let url: URL;
+		try {
+			url = new URL(endpoint);
+		} catch {
+			return false;
+		}
+
+		if (url.protocol !== 'https:') return false;
+		if (url.username !== '' || url.password !== '') return false;
+
+		return true;
 	}
 
 	@bindThis
@@ -84,6 +120,8 @@ export class PushNotificationService implements OnApplicationShutdown {
 				'readAllNotifications',
 			].includes(type) && !subscription.sendReadMessage) continue;
 
+			if (!this.isValidEndpoint(subscription.endpoint)) continue;
+
 			const pushSubscription = {
 				endpoint: subscription.endpoint,
 				keys: {
@@ -94,11 +132,11 @@ export class PushNotificationService implements OnApplicationShutdown {
 
 			push.sendNotification(pushSubscription, JSON.stringify({
 				type,
-				body: (type === 'notification') ? truncateBody(type, body) : body,
+				body: truncateBody(type, body),
 				userId,
 				dateTime: Date.now(),
 			}), {
-				proxy: this.config.proxy,
+				agent: this.httpRequestService.getAgentForHttps(new URL(subscription.endpoint)),
 			}).catch((err: any) => {
 				//swLogger.info(err.statusCode);
 				//swLogger.info(err.headers);

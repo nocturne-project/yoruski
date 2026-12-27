@@ -22,6 +22,8 @@ const MODERATOR_INACTIVITY_LIMIT_DAYS = 7;
 const MODERATOR_INACTIVITY_WARNING_REMAINING_DAYS = 2;
 // 期限から6時間ごとに通知を行う
 const MODERATOR_INACTIVITY_WARNING_NOTIFY_INTERVAL_HOURS = 6;
+// yoruski 独自変更: true の間、process() は何もしない（自動で招待制にしない）
+const YORUSKI_DISABLE_AUTO_INVITATION_ONLY = true as boolean;
 const ONE_HOUR_MILLI_SEC = 1000 * 60 * 60;
 const ONE_DAY_MILLI_SEC = ONE_HOUR_MILLI_SEC * 24;
 
@@ -114,6 +116,14 @@ export class CheckModeratorsActivityProcessorService {
 
 	@bindThis
 	public async process(): Promise<void> {
+		// yoruski 独自変更 (2026-12-06): モデレーター不在でも新規登録を自動で閉じない。
+		// 招待制への自動切り替えと警告メール・通知をすべて止める。
+		// 本家追従で衝突したら、process() の冒頭に同じ return を移植し直す。
+		if (YORUSKI_DISABLE_AUTO_INVITATION_ONLY) {
+			this.logger.info('skipped (disabled in yoruski).');
+			return;
+		}
+
 		this.logger.info('start.');
 
 		const meta = await this.metaService.fetch(false);

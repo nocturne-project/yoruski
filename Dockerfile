@@ -1,6 +1,6 @@
-# syntax = docker/dockerfile:1.21
+# syntax = docker/dockerfile:1.23
 
-ARG NODE_VERSION=22.22.0-bookworm
+ARG NODE_VERSION=26.4.0-trixie
 
 # build assets & compile TypeScript
 
@@ -37,8 +37,6 @@ RUN --mount=type=cache,target=/root/.local/share/pnpm/store,sharing=locked \
 	pnpm i --frozen-lockfile --aggregate-output
 
 COPY --link . ./
-
-RUN git submodule update --init
 
 RUN pnpm build
 
@@ -102,6 +100,8 @@ FROM --platform=$TARGETPLATFORM node:${NODE_VERSION}-slim AS runner
 ARG UID="991"
 ARG GID="991"
 
+ENV PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false
+
 RUN apt-get update \
 	&& apt-get install -y --no-install-recommends \
 	ffmpeg tini curl libjemalloc-dev libjemalloc2 \
@@ -121,18 +121,18 @@ USER misskey
 WORKDIR /misskey
 
 COPY --chown=misskey:misskey --from=target-builder /misskey/node_modules ./node_modules
-# よるすきー: BullMQパッチ済みworker.jsをnative-builderから上書きコピー（CJS+ESM両方）
-COPY --chown=misskey:misskey --from=native-builder /misskey/node_modules/.pnpm/bullmq@5.73.1/node_modules/bullmq/dist/cjs/classes/worker.js ./node_modules/.pnpm/bullmq@5.73.1/node_modules/bullmq/dist/cjs/classes/worker.js
-COPY --chown=misskey:misskey --from=native-builder /misskey/node_modules/.pnpm/bullmq@5.73.1/node_modules/bullmq/dist/esm/classes/worker.js ./node_modules/.pnpm/bullmq@5.73.1/node_modules/bullmq/dist/esm/classes/worker.js
 COPY --chown=misskey:misskey --from=target-builder /misskey/packages/backend/node_modules ./packages/backend/node_modules
 COPY --chown=misskey:misskey --from=target-builder /misskey/packages/misskey-js/node_modules ./packages/misskey-js/node_modules
 COPY --chown=misskey:misskey --from=native-builder /misskey/built ./built
 COPY --chown=misskey:misskey --from=native-builder /misskey/packages/misskey-js/built ./packages/misskey-js/built
 COPY --chown=misskey:misskey --from=native-builder /misskey/packages/backend/built ./packages/backend/built
-COPY --chown=misskey:misskey --from=native-builder /misskey/packages/backend/src-js ./packages/backend/src-js
 COPY --chown=misskey:misskey --from=native-builder /misskey/packages/i18n/built ./packages/i18n/built
-COPY --chown=misskey:misskey --from=native-builder /misskey/fluent-emojis /misskey/fluent-emojis
 COPY --chown=misskey:misskey . ./
+
+# よるすきー: BullMQ workerのポーリングループにyield追加（CPUスピン対策）
+# pnpm 11 で .pnpm 配下のディレクトリ名が bullmq@<版>_<peer> 形式になったため、
+# 固定パスでのコピーをやめ、runner の node_modules に直接パッチを当てる
+RUN node packages/backend/scripts/patch-bullmq-worker.js
 
 # Final validation: Ensure critical files are present in runner stage
 # 2026.3.1: boot.js moved to built/_frontend_vite_/loader/boot.js

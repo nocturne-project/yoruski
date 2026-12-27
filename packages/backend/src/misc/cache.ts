@@ -204,20 +204,14 @@ export class RedisSingleCache<T> {
 	}
 }
 
-// TODO: メモリ節約のためあまり参照されないキーを定期的に削除できるようにする？
-
 export class MemoryKVCache<T> {
 	private readonly cache = new Map<string, { date: number; value: T; }>();
 	private readonly gcIntervalHandle = setInterval(() => this.gc(), 1000 * 60 * 3); // 3m
-	// maxSize: キャッシュエントリ数の上限。超過時はLRU（最も古いエントリ）から削除
-	private readonly maxSize: number | undefined;
 
 	constructor(
 		private readonly lifetime: number,
-		maxSize?: number,
-	) {
-		this.maxSize = maxSize;
-	}
+		private readonly limit: number = Infinity,
+	) {}
 
 	@bindThis
 	/**
@@ -225,21 +219,29 @@ export class MemoryKVCache<T> {
 	 * @deprecated これを直接呼び出すべきではない。InternalEventなどで変更を全てのプロセス/マシンに通知するべき
 	 */
 	public set(key: string, value: T): void {
-		// LRU: 既存キーを削除して末尾に再挿入（Map挿入順を利用）
-		if (this.cache.has(key)) {
-			this.cache.delete(key);
+		if (this.limit <= 0) {
+			throw new Error('Limit must be greater than 0');
 		}
+
+		if (this.limit !== Infinity) {
+			this.gc();
+
+			// 挿入順を更新して LRU を保つため、同一キーは一度削除する
+			this.cache.delete(key);
+
+			while (this.cache.size >= this.limit) {
+				const oldestKey = this.cache.keys().next().value;
+				if (oldestKey == null) {
+					throw new Error('Cache is empty but size exceeds the limit');
+				}
+				this.cache.delete(oldestKey);
+			}
+		}
+
 		this.cache.set(key, {
 			date: Date.now(),
 			value,
 		});
-		// maxSize超過時: 最も古いエントリ（Map先頭）を削除
-		if (this.maxSize != null && this.cache.size > this.maxSize) {
-			const oldestKey = this.cache.keys().next().value;
-			if (oldestKey != null) {
-				this.cache.delete(oldestKey);
-			}
-		}
 	}
 
 	@bindThis
@@ -250,9 +252,11 @@ export class MemoryKVCache<T> {
 			this.cache.delete(key);
 			return undefined;
 		}
-		// LRU: アクセス時に末尾に移動
-		this.cache.delete(key);
-		this.cache.set(key, cached);
+		if (this.limit !== Infinity) {
+			// access 順を更新して LRU を保つ
+			this.cache.delete(key);
+			this.cache.set(key, cached);
+		}
 		return cached.value;
 	}
 
@@ -318,12 +322,8 @@ export class MemoryKVCache<T> {
 		const now = Date.now();
 
 		for (const [key, { date }] of this.cache.entries()) {
-			// The map is ordered from oldest to youngest.
-			// We can stop once we find an entry that's still active, because all following entries must *also* be active.
 			const age = now - date;
-			if (age < this.lifetime) break;
-
-			this.cache.delete(key);
+			if (age >= this.lifetime) this.cache.delete(key);
 		}
 	}
 

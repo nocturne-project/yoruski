@@ -66,6 +66,7 @@ import {
 	MiUsedUsername,
 	MiUser,
 	MiUserIp,
+	MiUserSignupIp,
 	MiUserKeypair,
 	MiUserList,
 	MiUserListFavorite,
@@ -83,6 +84,7 @@ import {
 	MiChatRoomInvitation,
 	MiChatApproval,
 	MiChatSecretSettings,
+	MiChatProfile,
 	YoruqUserSetting,
 	YoruqQuestion,
 	YoruqMutedUser,
@@ -226,6 +228,12 @@ const $userNotePiningsRepository: Provider = {
 const $userIpsRepository: Provider = {
 	provide: DI.userIpsRepository,
 	useFactory: (db: DataSource) => db.getRepository(MiUserIp).extend(miRepository as MiRepository<MiUserIp>),
+	inject: [DI.db],
+};
+
+const $userSignupIpsRepository: Provider = {
+	provide: DI.userSignupIpsRepository,
+	useFactory: (db: DataSource) => db.getRepository(MiUserSignupIp).extend(miRepository as MiRepository<MiUserSignupIp>),
 	inject: [DI.db],
 };
 
@@ -535,6 +543,12 @@ const $chatApprovalsRepository: Provider = {
 	inject: [DI.db],
 };
 
+const $chatProfilesRepository: Provider = {
+	provide: DI.chatProfilesRepository,
+	useFactory: (db: DataSource) => db.getRepository(MiChatProfile).extend(miRepository as MiRepository<MiChatProfile>),
+	inject: [DI.db],
+};
+
 const $chatSecretSettingsRepository: Provider = {
 	provide: DI.chatSecretSettingsRepository,
 	useFactory: (db: DataSource) => db.getRepository(MiChatSecretSettings).extend(miRepository as MiRepository<MiChatSecretSettings>),
@@ -591,6 +605,7 @@ const $yoruqReportedQuestionsRepository: Provider = {
 		$userListMembershipsRepository,
 		$userNotePiningsRepository,
 		$userIpsRepository,
+		$userSignupIpsRepository,
 		$usedUsernamesRepository,
 		$followingsRepository,
 		$followRequestsRepository,
@@ -643,6 +658,7 @@ const $yoruqReportedQuestionsRepository: Provider = {
 		$chatRoomInvitationsRepository,
 		$chatApprovalsRepository,
 		$chatSecretSettingsRepository,
+		$chatProfilesRepository,
 		$yoruqUserSettingsRepository,
 		$yoruqQuestionsRepository,
 		$yoruqMutedUsersRepository,
@@ -672,6 +688,7 @@ const $yoruqReportedQuestionsRepository: Provider = {
 		$userListMembershipsRepository,
 		$userNotePiningsRepository,
 		$userIpsRepository,
+		$userSignupIpsRepository,
 		$usedUsernamesRepository,
 		$followingsRepository,
 		$followRequestsRepository,
@@ -724,6 +741,7 @@ const $yoruqReportedQuestionsRepository: Provider = {
 		$chatRoomInvitationsRepository,
 		$chatApprovalsRepository,
 		$chatSecretSettingsRepository,
+		$chatProfilesRepository,
 		$yoruqUserSettingsRepository,
 		$yoruqQuestionsRepository,
 		$yoruqMutedUsersRepository,

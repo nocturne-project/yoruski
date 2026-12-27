@@ -9,11 +9,18 @@ import type { MiUser, ChatMessagesRepository, MiChatMessage, ChatRoomsRepository
 import { awaitAll } from '@/misc/prelude/await-all.js';
 import type { Packed } from '@/misc/json-schema.js';
 import type { } from '@/models/Blocking.js';
+import { publicChatMeta } from '@/misc/chat-game.js';
 import { bindThis } from '@/decorators.js';
 import { IdService } from '@/core/IdService.js';
 import { UserEntityService } from './UserEntityService.js';
 import { DriveFileEntityService } from './DriveFileEntityService.js';
 import { In } from 'typeorm';
+
+// 内緒の会話(24 時間で消える)のメッセージは secret を付けて、画面が背景色で見分けられるようにする
+function packMeta(message: { meta?: Record<string, any> | null; expiresAt?: Date | null; isSystemMessage?: boolean }, meId?: string) {
+	const meta = publicChatMeta(message.meta as any, meId);
+	return message.expiresAt != null && !message.isSystemMessage ? { ...meta, secret: true } : meta;
+}
 
 @Injectable()
 export class ChatEntityService {
@@ -60,7 +67,7 @@ export class ChatEntityService {
 		for (const record of message.reactions) {
 			const [userId, reaction] = record.split('/');
 			reactions.push({
-				user: packedUsers?.get(userId) ?? await this.userEntityService.pack(userId).catch(() => null),
+				user: packedUsers?.get(userId) ?? (await this.userEntityService.pack(userId).catch(() => null)),
 				reaction,
 			});
 		}
@@ -70,17 +77,17 @@ export class ChatEntityService {
 			createdAt: this.idService.parse(message.id).date.toISOString(),
 			text: message.text,
 			fromUserId: message.fromUserId,
-			fromUser: packedUsers?.get(message.fromUserId) ?? await this.userEntityService.pack(message.fromUser ?? message.fromUserId, me),
+			fromUser: packedUsers?.get(message.fromUserId) ?? (await this.userEntityService.pack(message.fromUser ?? message.fromUserId, me)),
 			toUserId: message.toUserId,
-			toUser: message.toUserId ? (packedUsers?.get(message.toUserId) ?? await this.userEntityService.pack(message.toUser ?? message.toUserId, me)) : undefined,
+			toUser: message.toUserId ? (packedUsers?.get(message.toUserId) ?? (await this.userEntityService.pack(message.toUser ?? message.toUserId, me))) : undefined,
 			toRoomId: message.toRoomId,
-			toRoom: message.toRoomId ? (packedRooms?.get(message.toRoomId) ?? await this.packRoom(message.toRoom ?? message.toRoomId, me)) : undefined,
+			toRoom: message.toRoomId ? (packedRooms?.get(message.toRoomId) ?? (await this.packRoom(message.toRoom ?? message.toRoomId, me))) : undefined,
 			fileId: message.fileId,
-			file: message.fileId ? (packedFiles?.get(message.fileId) ?? await this.driveFileEntityService.pack(message.file ?? message.fileId)) : null,
+			file: message.fileId ? (packedFiles?.get(message.fileId) ?? (await this.driveFileEntityService.pack(message.file ?? message.fileId))) : null,
 			reactions: reactions.filter((r): r is { user: Packed<'UserLite'>; reaction: string; } => r.user != null),
 			reads: message.reads || [], // 既読ユーザーIDの配列
 			isSystemMessage: message.isSystemMessage,
-			meta: message.meta,
+			meta: packMeta(message, me?.id),
 		};
 	}
 
@@ -129,6 +136,7 @@ export class ChatEntityService {
 	public async packMessageLiteFor1on1(
 		src: MiChatMessage['id'] | MiChatMessage,
 		options?: {
+			meId?: MiUser['id'];
 			_hint_?: {
 				packedFiles: Map<MiChatMessage['fileId'], Packed<'DriveFile'> | null>;
 			};
@@ -154,17 +162,18 @@ export class ChatEntityService {
 			fromUserId: message.fromUserId,
 			toUserId: message.toUserId!,
 			fileId: message.fileId,
-			file: message.fileId ? (packedFiles?.get(message.fileId) ?? await this.driveFileEntityService.pack(message.file ?? message.fileId)) : null,
+			file: message.fileId ? (packedFiles?.get(message.fileId) ?? (await this.driveFileEntityService.pack(message.file ?? message.fileId))) : null,
 			reactions,
 			reads: message.reads || [], // 既読ユーザーIDの配列
 			isSystemMessage: message.isSystemMessage,
-			meta: message.meta,
+			meta: packMeta(message, options?.meId),
 		};
 	}
 
 	@bindThis
 	public async packMessagesLiteFor1on1(
 		messages: MiChatMessage[],
+		meId?: MiUser['id'],
 	) {
 		if (messages.length === 0) return [];
 
@@ -173,13 +182,14 @@ export class ChatEntityService {
 				.then(files => new Map(files.map(f => [f.id, f]))),
 		]);
 
-		return Promise.all(messages.map(message => this.packMessageLiteFor1on1(message, { _hint_: { packedFiles } })));
+		return Promise.all(messages.map(message => this.packMessageLiteFor1on1(message, { meId, _hint_: { packedFiles } })));
 	}
 
 	@bindThis
 	public async packMessageLiteForRoom(
 		src: MiChatMessage['id'] | MiChatMessage,
 		options?: {
+			meId?: MiUser['id'];
 			_hint_?: {
 				packedFiles: Map<MiChatMessage['fileId'], Packed<'DriveFile'> | null>;
 				packedUsers: Map<MiUser['id'], Packed<'UserLite'>>;
@@ -197,7 +207,7 @@ export class ChatEntityService {
 		for (const record of message.reactions) {
 			const [userId, reaction] = record.split('/');
 			reactions.push({
-				user: packedUsers?.get(userId) ?? await this.userEntityService.pack(userId).catch(() => null),
+				user: packedUsers?.get(userId) ?? (await this.userEntityService.pack(userId).catch(() => null)),
 				reaction,
 			});
 		}
@@ -207,20 +217,21 @@ export class ChatEntityService {
 			createdAt: this.idService.parse(message.id).date.toISOString(),
 			text: message.text,
 			fromUserId: message.fromUserId,
-			fromUser: packedUsers?.get(message.fromUserId) ?? await this.userEntityService.pack(message.fromUser ?? message.fromUserId),
+			fromUser: packedUsers?.get(message.fromUserId) ?? (await this.userEntityService.pack(message.fromUser ?? message.fromUserId)),
 			toRoomId: message.toRoomId!,
 			fileId: message.fileId,
-			file: message.fileId ? (packedFiles?.get(message.fileId) ?? await this.driveFileEntityService.pack(message.file ?? message.fileId)) : null,
+			file: message.fileId ? (packedFiles?.get(message.fileId) ?? (await this.driveFileEntityService.pack(message.file ?? message.fileId))) : null,
 			reactions: reactions.filter((r): r is { user: Packed<'UserLite'>; reaction: string; } => r.user != null),
 			reads: message.reads || [], // 既読ユーザーIDの配列
 			isSystemMessage: message.isSystemMessage,
-			meta: message.meta,
+			meta: packMeta(message, options?.meId),
 		};
 	}
 
 	@bindThis
 	public async packMessagesLiteForRoom(
 		messages: MiChatMessage[],
+		meId?: MiUser['id'],
 	) {
 		if (messages.length === 0) return [];
 
@@ -240,7 +251,7 @@ export class ChatEntityService {
 				.then(files => new Map(files.map(f => [f.id, f]))),
 		]);
 
-		return Promise.all(messages.map(message => this.packMessageLiteForRoom(message, { _hint_: { packedFiles, packedUsers } })));
+		return Promise.all(messages.map(message => this.packMessageLiteForRoom(message, { meId, _hint_: { packedFiles, packedUsers } })));
 	}
 
 	@bindThis
@@ -257,8 +268,8 @@ export class ChatEntityService {
 	): Promise<Packed<'ChatRoom'>> {
 		const room = typeof src === 'object' ? src : await this.chatRoomsRepository.findOneByOrFail({ id: src });
 
-		const membership = me && me.id !== room.ownerId ? (options?._hint_?.myMemberships?.get(room.id) ?? await this.chatRoomMembershipsRepository.findOneBy({ roomId: room.id, userId: me.id })) : null;
-		const invitation = me && me.id !== room.ownerId ? (options?._hint_?.myInvitations?.get(room.id) ?? await this.chatRoomInvitationsRepository.findOneBy({ roomId: room.id, userId: me.id })) : null;
+		const membership = me && me.id !== room.ownerId ? (options?._hint_?.myMemberships?.get(room.id) ?? (await this.chatRoomMembershipsRepository.findOneBy({ roomId: room.id, userId: me.id }))) : null;
+		const invitation = me && me.id !== room.ownerId ? (options?._hint_?.myInvitations?.get(room.id) ?? (await this.chatRoomInvitationsRepository.findOneBy({ roomId: room.id, userId: me.id }))) : null;
 
 		return {
 			id: room.id,
@@ -266,7 +277,7 @@ export class ChatEntityService {
 			name: room.name,
 			description: room.description,
 			ownerId: room.ownerId,
-			owner: options?._hint_?.packedOwners.get(room.ownerId) ?? await this.userEntityService.pack(room.owner ?? room.ownerId, me),
+			owner: options?._hint_?.packedOwners.get(room.ownerId) ?? (await this.userEntityService.pack(room.owner ?? room.ownerId, me)),
 			isMuted: membership != null ? membership.isMuted : false,
 			invitationExists: invitation != null,
 			isSecretMessageMode: room.isSecretMessageMode,
@@ -283,12 +294,12 @@ export class ChatEntityService {
 		const _rooms = rooms.filter((room): room is MiChatRoom => typeof room !== 'string');
 		if (_rooms.length !== rooms.length) {
 			_rooms.push(
-				...await this.chatRoomsRepository.find({
+				...(await this.chatRoomsRepository.find({
 					where: {
 						id: In(rooms.filter((room): room is string => typeof room === 'string')),
 					},
-					relations: ['owner'],
-				}),
+					relations: { owner: true },
+				})),
 			);
 		}
 
@@ -331,9 +342,9 @@ export class ChatEntityService {
 			id: invitation.id,
 			createdAt: this.idService.parse(invitation.id).date.toISOString(),
 			roomId: invitation.roomId,
-			room: options?._hint_?.packedRooms.get(invitation.roomId) ?? await this.packRoom(invitation.room ?? invitation.roomId, me),
+			room: options?._hint_?.packedRooms.get(invitation.roomId) ?? (await this.packRoom(invitation.room ?? invitation.roomId, me)),
 			userId: invitation.userId,
-			user: options?._hint_?.packedUsers.get(invitation.userId) ?? await this.userEntityService.pack(invitation.user ?? invitation.userId, me),
+			user: options?._hint_?.packedUsers.get(invitation.userId) ?? (await this.userEntityService.pack(invitation.user ?? invitation.userId, me)),
 		};
 	}
 
@@ -366,9 +377,9 @@ export class ChatEntityService {
 			id: membership.id,
 			createdAt: this.idService.parse(membership.id).date.toISOString(),
 			userId: membership.userId,
-			user: options?.populateUser ? (options._hint_?.packedUsers.get(membership.userId) ?? await this.userEntityService.pack(membership.user ?? membership.userId, me)) : undefined,
+			user: options?.populateUser ? (options._hint_?.packedUsers.get(membership.userId) ?? (await this.userEntityService.pack(membership.user ?? membership.userId, me))) : undefined,
 			roomId: membership.roomId,
-			room: options?.populateRoom ? (options._hint_?.packedRooms.get(membership.roomId) ?? await this.packRoom(membership.room ?? membership.roomId, me)) : undefined,
+			room: options?.populateRoom ? (options._hint_?.packedRooms.get(membership.roomId) ?? (await this.packRoom(membership.room ?? membership.roomId, me))) : undefined,
 		};
 	}
 
